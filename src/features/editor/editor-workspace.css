@@ -1,0 +1,169 @@
+.editor-workspace {
+  width: 100%;
+  max-width: 1800px;
+  margin-inline: auto;
+}
+
+.editor-workspace__switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 1rem;
+  max-width: 1122px;
+  margin-inline: auto;
+}
+
+.editor-workspace__switch button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  background: var(--surface);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.editor-workspace__switch button[aria-pressed='true'] {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.editor-workspace__switch button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.editor-workspace__editor,
+.editor-workspace__preview {
+  min-width: 0;
+}
+
+.editor-workspace__editor {
+  container-type: inline-size;
+}
+
+@container (max-width: 700px) {
+  .scene-editor-layout {
+    flex-direction: column;
+  }
+
+  .scene-editor-media {
+    width: 100%;
+  }
+}
+
+.editor-workspace__preview {
+  max-width: 1154px;
+  margin: 0 auto;
+  padding: 0 1rem 2rem;
+}
+
+.editor-workspace__hint {
+  margin: 0 0 1rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.live-document-preview {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: white;
+  box-shadow: var(--shadow-soft);
+}
+
+.live-document-preview__paper {
+  width: 1122px;
+  transform-origin: top left;
+}
+
+/* The paper stays landscape-sized at every viewport. Only its presentation scales. */
+.live-document-preview__paper > section {
+  width: 1122px;
+  max-width: none;
+  min-height: 794px;
+  margin: 0;
+  padding: 15mm;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.live-document-preview__paper .document-scene-layout {
+  flex-direction: row;
+}
+
+.live-document-preview__paper .document-scene-fields,
+.live-document-preview__paper .print-planning-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.live-document-preview__paper .document-scene-image {
+  width: 18rem;
+}
+
+/* Reading view reflows the shared document; export keeps its independent A4 layout. */
+.live-document-preview--readable {
+  container-type: inline-size;
+}
+
+.live-document-preview--readable .live-document-preview__paper,
+.live-document-preview--readable .live-document-preview__paper > section {
+  width: 100%;
+  min-height: 0;
+}
+
+.live-document-preview--readable .live-document-preview__paper > section {
+  padding: 1rem;
+}
+
+@container (max-width: 700px) {
+  .live-document-preview--readable .document-scene-layout {
+    flex-direction: column;
+  }
+
+  .live-document-preview--readable .document-scene-fields,
+  .live-document-preview--readable .print-planning-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .live-document-preview--readable .document-scene-image {
+    width: 100%;
+  }
+}
+
+@media (min-width: 1200px) {
+  .editor-workspace[data-view='split'] .editor-workspace__panels {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+    padding-inline: 1rem;
+  }
+
+  .editor-workspace[data-view='split'] .editor-workspace__editor > section {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 1.5rem;
+  }
+
+  .editor-workspace[data-view='split'] .editor-workspace__preview {
+    width: 100%;
+    padding-inline: 0;
+  }
+}
+
+@media print {
+  .editor-workspace__editor {
+    display: block;
+  }
+
+  .editor-workspace__switch,
+  .editor-workspace__preview {
+    display: none;
+  }
+}

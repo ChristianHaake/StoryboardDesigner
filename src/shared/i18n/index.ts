@@ -5,8 +5,9 @@ import de from './de';
 import en from './en';
 import es from './es';
 import fr from './fr';
+import nl from './nl';
 
-export const SUPPORTED_LANGUAGES = ['de', 'en', 'es', 'fr'] as const;
+export const SUPPORTED_LANGUAGES = ['de', 'en', 'es', 'fr', 'nl'] as const;
 export type Language = (typeof SUPPORTED_LANGUAGES)[number];
 
 // Synchroner Init (Ressourcen inline, kein Backend) — t() ist sofort verfügbar,
@@ -20,11 +21,12 @@ i18n
       en: { translation: en },
       es: { translation: es },
       fr: { translation: fr },
+      nl: { translation: nl },
     },
     fallbackLng: 'de',
     supportedLngs: SUPPORTED_LANGUAGES,
     // 'de-DE' / 'es-MX' o. ä. auf die Basissprache reduzieren — Browser-Default
-    // (navigator) liefert so eine unserer vier Sprachen.
+    // (navigator) liefert so eine unserer fünf Sprachen.
     load: 'languageOnly',
     detection: {
       order: ['localStorage', 'navigator'],

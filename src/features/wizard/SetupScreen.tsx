@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { useStoryboardStore } from '../../app/store/useStoryboardStore';
+import { useStoryboardStore } from '../../shared/store/useStoryboardStore';
 import { ArrowLeft, ArrowRight, Settings } from 'lucide-react';
-import { useState } from 'react';
-import type { Complexity } from '../../domain/types';
+import { useCommaSeparatedDraft } from '../../shared/hooks/useCommaSeparatedDraft';
+import type { Complexity, CustomMedium } from '../../domain/types';
 import { buttonPrimary, inputClass } from '../../shared/ui/fieldStyles';
 import WizardSteps from './WizardSteps';
+import { CUSTOM_MEDIA } from '../../domain/formatConfig';
 
 export default function SetupScreen() {
   const { t } = useTranslation();
@@ -12,13 +13,9 @@ export default function SetupScreen() {
   const updateMetaData = useStoryboardStore((s) => s.updateMetaData);
   const setWizardStep = useStoryboardStore((s) => s.setWizardStep);
 
-  const [groupMembersStr, setGroupMembersStr] = useState(metaData.groupMembers.join(', '));
-  const [prevGroupMembers, setPrevGroupMembers] = useState(metaData.groupMembers);
-
-  if (metaData.groupMembers !== prevGroupMembers) {
-    setPrevGroupMembers(metaData.groupMembers);
-    setGroupMembersStr(metaData.groupMembers.join(', '));
-  }
+  const groupMembers = useCommaSeparatedDraft(metaData.groupMembers, (values) =>
+    updateMetaData({ groupMembers: values }),
+  );
 
   const handleNext = () => {
     // Validate if necessary
@@ -50,6 +47,17 @@ export default function SetupScreen() {
           <p className="mt-1 text-pretty text-slate-500">
             {t(`format.${metaData.productType}`)} · {t('wizard.setupStep')}
           </p>
+          <button
+            type="button"
+            onClick={() => setWizardStep('start')}
+            className="mt-2 min-h-11 rounded-lg px-2 text-left text-sm font-semibold text-blue-700 hover:bg-blue-50"
+            aria-describedby="format-change-hint"
+          >
+            {t('wizard.changeFormat')}
+          </button>
+          <p id="format-change-hint" className="text-sm text-slate-600">
+            {t('wizard.changeFormatHint')}
+          </p>
         </div>
       </div>
 
@@ -71,6 +79,33 @@ export default function SetupScreen() {
             />
           </div>
 
+          {metaData.productType === 'custom' && (
+            <div>
+              <label htmlFor="customMedium" className="block text-sm font-semibold text-slate-900">
+                {t('wizard.customMediumRequired')}
+              </label>
+              <select
+                id="customMedium"
+                className={`mt-2 ${inputClass}`}
+                value={metaData.customMedium ?? ''}
+                onChange={(event) => {
+                  if (CUSTOM_MEDIA.includes(event.target.value as CustomMedium))
+                    updateMetaData({ customMedium: event.target.value as CustomMedium });
+                }}
+              >
+                <option value="" disabled>
+                  {t('wizard.customMediumChoose')}
+                </option>
+                {CUSTOM_MEDIA.map((medium) => (
+                  <option key={medium} value={medium}>
+                    {t(
+                      `wizard.category${medium[0].toUpperCase()}${medium.slice(1)}` as 'wizard.categoryVideo',
+                    )}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div>
               <label htmlFor="topic" className="block text-sm font-semibold text-slate-900">
@@ -107,16 +142,9 @@ export default function SetupScreen() {
             <input
               id="groupMembers"
               type="text"
-              value={groupMembersStr}
-              onChange={(e) => setGroupMembersStr(e.target.value)}
-              onBlur={() => {
-                updateMetaData({
-                  groupMembers: groupMembersStr
-                    .split(',')
-                    .map((s) => s.trim())
-                    .filter(Boolean),
-                });
-              }}
+              value={groupMembers.draft}
+              onChange={(e) => groupMembers.change(e.target.value)}
+              onBlur={groupMembers.normalize}
               className={`mt-2 ${inputClass}`}
               placeholder={t('wizard.groupMembersPlaceholder')}
             />
@@ -207,7 +235,10 @@ export default function SetupScreen() {
       <div className="mt-8 flex items-center justify-end">
         <button
           onClick={handleNext}
-          disabled={!metaData.projectName.trim()}
+          disabled={
+            !metaData.projectName.trim() ||
+            (metaData.productType === 'custom' && !metaData.customMedium)
+          }
           className={`${buttonPrimary} text-lg px-8 py-3 disabled:opacity-50 disabled:cursor-not-allowed`}
         >
           {t('wizard.toEditor')}

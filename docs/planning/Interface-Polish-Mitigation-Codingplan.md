@@ -1,5 +1,8 @@
 # Interface-Polish Mitigation Coding Plan
 
+> **Historisches Planungsdokument.** Aussagen zu Funktionen, Architektur und Status können vom aktuellen Stand abweichen. Maßgeblich sind [README](../../README.md), [Architektur](../architecture.md) und die laufende Implementierung.
+
+
 Status: Implemented; automated verification and representative output review complete, manual device checks pending  
 Created: 2026-07-31  
 Source: Full `make-interfaces-feel-better` evaluation of the current local app

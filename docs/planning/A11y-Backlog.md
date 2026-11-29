@@ -1,5 +1,8 @@
 # Accessibility & UX Backlog
 
+> **Historisches Planungsdokument.** Aussagen zu Funktionen, Architektur und Status können vom aktuellen Stand abweichen. Maßgeblich sind [README](../../README.md), [Architektur](../architecture.md) und die laufende Implementierung.
+
+
 Abgeleitet aus der Validierung der 12 Feature-Requests (2026-06-14) gegen den
 [haak3-Standard](../standard-conformance.md) (`accessibility.md`,
 `design-system.md`). Status zum Zeitpunkt der Validierung in Klammern.

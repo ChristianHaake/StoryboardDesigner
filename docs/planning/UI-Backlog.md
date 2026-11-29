@@ -1,5 +1,8 @@
 # UI-Backlog
 
+> **Historisches Planungsdokument.** Aussagen zu Funktionen, Architektur und Status können vom aktuellen Stand abweichen. Maßgeblich sind [README](../../README.md), [Architektur](../architecture.md) und die laufende Implementierung.
+
+
 User-Stories zur UI-Verbesserung. Grundlage: Code-Audit (Doppelungen, Stil-Inkonsistenzen) und Muster-Analyse der Schwester-App [smc.haak3.de](https://smc.haak3.de) vom 2026-06-13. Priorisierung: **Muss** (behebt sichtbare Mängel), **Soll** (wertet Einstieg auf), **Kann** (Feinschliff).
 
 ## Befunde der UI-Validierung

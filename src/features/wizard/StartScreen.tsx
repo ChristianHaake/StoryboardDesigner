@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { useStoryboardStore } from '../../app/store/useStoryboardStore';
+import { useStoryboardStore } from '../../shared/store/useStoryboardStore';
 import { confirmAction } from '../../shared/ui/confirm';
 import type { ProductType } from '../../domain/types';
 import { buildStarterProject, STARTER_FORMATS } from '../../domain/templates';
+import { loadStarterImages } from '../../shared/utils/starterAssets';
+import { translateDomain } from '../../shared/i18n/translateDomain';
 import {
   Video,
   MonitorPlay,
@@ -16,7 +18,7 @@ import {
   Sparkles,
   ArrowRight,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 type FormatCategory = 'video' | 'image' | 'audio' | 'stage';
 
@@ -33,6 +35,8 @@ export default function StartScreen() {
   const setFormatType = useStoryboardStore((s) => s.setFormatType);
   const loadProject = useStoryboardStore((s) => s.loadProject);
   const hasContent = useStoryboardStore((s) => s.hasContent);
+  const [pendingExample, setPendingExample] = useState(false);
+  const exampleInFlight = useRef(false);
   const [activeCategory, setActiveCategory] = useState<FormatCategory>('video');
 
   const selectProduct = (product: ProductType) => {
@@ -40,11 +44,28 @@ export default function StartScreen() {
     setWizardStep('setup');
   };
 
-  const loadStarter = async (product: (typeof STARTER_FORMATS)[number]) => {
-    if (hasContent && !(await confirmAction(t('templates.confirmReplace'), t('confirm.replace')))) {
-      return;
+  const loadStarter = async (
+    product: (typeof STARTER_FORMATS)[number],
+    trigger: HTMLButtonElement,
+  ) => {
+    if (exampleInFlight.current) return;
+    exampleInFlight.current = true;
+    try {
+      if (
+        hasContent &&
+        !(await confirmAction(t('templates.confirmReplace'), t('confirm.replace'), trigger))
+      )
+        return;
+      setPendingExample(true);
+      const project = buildStarterProject(product, translateDomain);
+      const images = await loadStarterImages(project);
+      loadProject(project, images, true);
+    } catch {
+      useStoryboardStore.getState().setErrorMessage(t('templates.loadFailed'));
+    } finally {
+      exampleInFlight.current = false;
+      setPendingExample(false);
     }
-    loadProject(buildStarterProject(product), {}, true);
   };
 
   const TILES: { type: ProductType; icon: React.ElementType; title: string; desc: string }[] = [
@@ -131,9 +152,7 @@ export default function StartScreen() {
         </div>
         <h1 className="mb-6 text-balance text-4xl font-extrabold tracking-tight text-slate-900 sm:text-6xl">
           {t('wizard.startTitlePrefix')}{' '}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">
-            {t('wizard.startTitleEmphasis')}
-          </span>
+          <span className="text-[var(--link)]">{t('wizard.startTitleEmphasis')}</span>
         </h1>
         <p className="mx-auto max-w-2xl text-pretty text-lg leading-relaxed text-slate-500 sm:text-xl">
           {t('wizard.startSubtitle')}
@@ -143,7 +162,7 @@ export default function StartScreen() {
       <div
         role="tablist"
         aria-label={t('formatCategory.label')}
-        className="mb-6 grid grid-cols-2 gap-2 rounded-[20px] border border-slate-200 bg-white p-2 sm:grid-cols-4"
+        className="mb-6 grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 rounded-[20px] border border-slate-200 bg-white p-2 sm:grid-cols-4"
       >
         {categories.map((category, index) => (
           <button
@@ -206,9 +225,13 @@ export default function StartScreen() {
               {hasStarter && (
                 <button
                   type="button"
+                  disabled={pendingExample}
                   onClick={(event) => {
                     event.stopPropagation();
-                    void loadStarter(tile.type as (typeof STARTER_FORMATS)[number]);
+                    void loadStarter(
+                      tile.type as (typeof STARTER_FORMATS)[number],
+                      event.currentTarget,
+                    );
                   }}
                   className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-slate-100 px-3 text-sm font-semibold text-slate-700 transition-[color,background-color,transform] motion-safe:active:scale-[0.96] hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                 >

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
-import { useStoryboardStore } from '../../app/store/useStoryboardStore';
+import { useStoryboardStore } from '../../shared/store/useStoryboardStore';
 import AutoResizeTextarea from '../../shared/ui/AutoResizeTextarea';
 import { labelClass } from '../../shared/ui/fieldStyles';
 
@@ -14,7 +14,7 @@ export default function PrePlanningSection() {
   return (
     <details className="group mt-8" open>
       <summary className="flex min-h-11 cursor-pointer items-center gap-3 list-none [&::-webkit-details-marker]:hidden print:hidden">
-        <h2 className="text-xs font-bold tracking-[0.16em] text-slate-700 uppercase transition-colors group-open:text-blue-700">
+        <h2 className="text-base font-semibold text-slate-700 transition-colors group-open:text-blue-700">
           {t('editor.planning')}
         </h2>
         <span className="h-px flex-1 bg-slate-200" aria-hidden="true" />
@@ -27,7 +27,7 @@ export default function PrePlanningSection() {
         </h2>
         <span className="h-px flex-1 bg-slate-200" aria-hidden="true" />
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 max-sm:grid-cols-1">
+      <div className="print-planning-fields mt-4 grid grid-cols-2 gap-x-6 gap-y-4 max-sm:grid-cols-1">
         <div>
           <label className={labelClass} htmlFor="logline">
             {t('editor.logline')}

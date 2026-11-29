@@ -16,13 +16,13 @@ test.describe('Export step', () => {
   test('does not claim the storyboard is finished while a scene is empty', async ({ page }) => {
     await openExportWithScene(page, '');
     await expect(page.locator('h1')).toHaveText('Dein Storyboard exportieren');
-    await expect(page.getByRole('note')).toContainText('Einige Szenen sind noch leer.');
+    await expect(page.getByRole('note')).toContainText('Einige Szenen sind noch unvollständig.');
   });
 
-  test('says finished once no scene is empty', async ({ page }) => {
+  test('does not say finished when a scene still lacks image or text', async ({ page }) => {
     await openExportWithScene(page, 'Auftritt der Hauptfigur');
-    await expect(page.locator('h1')).toHaveText('Dein Storyboard ist fertig!');
-    await expect(page.getByRole('note')).toHaveCount(0);
+    await expect(page.locator('h1')).toHaveText('Dein Storyboard exportieren');
+    await expect(page.getByRole('note')).toContainText('unvollständig');
   });
 
   test('offers export actions once: cards instead of duplicate top-bar buttons', async ({
@@ -35,5 +35,24 @@ test.describe('Export step', () => {
     await expect(page.getByRole('link', { name: 'Präsentation starten' })).toBeVisible();
     // Undo/Redo und Datei-Menü bleiben erreichbar.
     await expect(page.getByRole('button', { name: 'Rückgängig' }).first()).toBeVisible();
+  });
+
+  test('offers separate feedback PDF and print actions only in feedback mode', async ({ page }) => {
+    await openExportWithScene(page, 'Auftritt der Hauptfigur');
+    await expect(page.getByRole('button', { name: 'Feedback als PDF' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Feedback drucken' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Rechtliches und Hilfe' }).click();
+    await page
+      .getByRole('navigation', { name: 'Rechtliches und Hilfe' })
+      .getByRole('button', { name: 'Kommentare' })
+      .click();
+    await expect(page.getByRole('button', { name: 'Feedback als PDF' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Feedback drucken' })).toBeVisible();
+    await page.getByRole('button', { name: 'Rechtliches und Hilfe' }).click();
+    await page
+      .getByRole('navigation', { name: 'Rechtliches und Hilfe' })
+      .getByRole('button', { name: 'Kommentare' })
+      .click();
+    await expect(page.getByRole('button', { name: 'Feedback als PDF' })).toHaveCount(0);
   });
 });

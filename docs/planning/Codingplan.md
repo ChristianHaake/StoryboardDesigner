@@ -1,5 +1,8 @@
 # Technischer Umsetzungsplan
 
+> **Historisches Planungsdokument.** Aussagen zu Funktionen, Architektur und Status können vom aktuellen Stand abweichen. Maßgeblich sind [README](../../README.md), [Architektur](../architecture.md) und die laufende Implementierung.
+
+
 Aktueller, findings-basierter Interface-Plan:
 [Interface-Polish Mitigation Coding Plan](Interface-Polish-Mitigation-Codingplan.md)
 

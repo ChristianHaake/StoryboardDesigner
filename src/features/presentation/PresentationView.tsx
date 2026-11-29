@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useStoryboardStore } from '../../app/store/useStoryboardStore';
-import { FORMAT_SPECS, getSceneDetailVisibility } from '../../domain/formatConfig';
+import { useStoryboardStore } from '../../shared/store/useStoryboardStore';
+import { resolveFormatSpec, getSceneDetailVisibility } from '../../domain/formatConfig';
 import { isPresetVisible } from '../../domain/customFields';
 import { PATH_BY_STEP } from '../wizard/wizardPaths';
 import {
@@ -14,6 +14,9 @@ import {
   Pause,
   MessageSquare,
   Video,
+  Maximize,
+  Minimize,
+  NotebookTabs,
 } from 'lucide-react';
 
 // Wählbare Anzeigedauer je Bild im Autoplay (ms).
@@ -26,18 +29,22 @@ export default function PresentationView() {
   const imageUrls = useStoryboardStore((s) => s.imageUrls);
   const fieldDefinitions = useStoryboardStore((s) => s.fieldDefinitions);
   const productType = useStoryboardStore((s) => s.metaData.productType);
+  const customMedium = useStoryboardStore((s) => s.metaData.customMedium);
   const complexity = useStoryboardStore((s) => s.metaData.complexity);
-  const features = FORMAT_SPECS[productType];
+  const features = resolveFormatSpec(productType, customMedium);
   const {
     soundEffects: showSoundEffects,
     location: showLocation,
-    cameraSize: showCameraSize,
-    cameraMovement: showCameraMovement,
     materials: showMaterials,
-  } = getSceneDetailVisibility(productType, complexity);
+  } = getSceneDetailVisibility(productType, complexity, customMedium);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [durationMs, setDurationMs] = useState<number>(SLIDE_DURATIONS[0]);
+  const [showNotes, setShowNotes] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [fullscreenError, setFullscreenError] = useState(false);
+  const presentationRef = useRef<HTMLElement>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   const totalScenes = scenes.length;
   const currentScene = scenes[currentIndex];
@@ -77,6 +84,49 @@ export default function PresentationView() {
     }
   };
 
+  useEffect(() => {
+    const syncFullscreen = () =>
+      setIsFullscreen(document.fullscreenElement === presentationRef.current);
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    return () => document.removeEventListener('fullscreenchange', syncFullscreen);
+  }, []);
+
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement === presentationRef.current) {
+        await document.exitFullscreen();
+      } else {
+        await presentationRef.current?.requestFullscreen();
+      }
+      setFullscreenError(false);
+    } catch {
+      setFullscreenError(true);
+    }
+  }
+
+  function handleTouchStart(event: React.TouchEvent<HTMLElement>) {
+    const target = event.target;
+    if (
+      event.touches.length !== 1 ||
+      (target instanceof Element && target.closest('button, a, input, textarea, select, summary'))
+    ) {
+      touchStart.current = null;
+      return;
+    }
+    touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+  }
+
+  function handleTouchEnd(event: React.TouchEvent<HTMLElement>) {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start || event.changedTouches.length !== 1) return;
+    const dx = start.x - event.changedTouches[0].clientX;
+    const dy = start.y - event.changedTouches[0].clientY;
+    if (Math.abs(dx) < 60 || Math.abs(dx) <= Math.abs(dy) * 1.5) return;
+    if (dx > 0) handleNext();
+    else handlePrev();
+  }
+
   // Zurück dorthin, woher die Präsentation gestartet wurde; bei direktem Aufruf
   // (kein Verlauf) in den aktuellen Wizard-Schritt.
   const wizardPath = useStoryboardStore((s) => PATH_BY_STEP[s.activeStep]);
@@ -86,9 +136,10 @@ export default function PresentationView() {
     else navigate(wizardPath, { replace: true });
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (document.fullscreenElement === presentationRef.current) return;
         handleExit();
         return;
       }
@@ -140,14 +191,19 @@ export default function PresentationView() {
   const imageUrl = imageUrls[currentScene.id];
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col bg-slate-950 text-slate-50">
+    <main
+      ref={presentationRef}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      className="relative flex min-h-screen w-full flex-col bg-slate-950 text-slate-50"
+    >
       {/* Top Bar Overlay */}
-      <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between p-4 bg-gradient-to-b from-slate-950/80 to-transparent">
+      <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between gap-1 bg-gradient-to-b from-slate-950/80 to-transparent p-2 sm:p-4">
         <div className="rounded-full bg-slate-900/60 px-3 py-1 text-sm font-medium tabular-nums text-slate-300 backdrop-blur-sm">
           {currentIndex + 1} / {totalScenes}
         </div>
 
-        <div className="flex gap-4">
+        <div className="flex gap-1 sm:gap-4">
           <button
             type="button"
             onClick={() =>
@@ -185,6 +241,34 @@ export default function PresentationView() {
             </span>
           </button>
           <button
+            type="button"
+            onClick={() => setShowNotes((value) => !value)}
+            className="inline-flex size-11 items-center justify-center rounded-full bg-slate-900/60 text-slate-300 backdrop-blur-sm transition-colors hover:bg-slate-800 hover:text-white"
+            aria-label={t('presentation.notes')}
+            aria-pressed={showNotes}
+            title={t('presentation.notes')}
+          >
+            <NotebookTabs className="h-5 w-5" aria-hidden="true" />
+          </button>
+          {'requestFullscreen' in document.documentElement && (
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              className="inline-flex size-11 items-center justify-center rounded-full bg-slate-900/60 text-slate-300 backdrop-blur-sm transition-colors hover:bg-slate-800 hover:text-white"
+              aria-label={t(
+                isFullscreen ? 'presentation.exitFullscreen' : 'presentation.fullscreen',
+              )}
+              title={t(isFullscreen ? 'presentation.exitFullscreen' : 'presentation.fullscreen')}
+            >
+              {isFullscreen ? (
+                <Minimize className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <Maximize className="h-5 w-5" aria-hidden="true" />
+              )}
+            </button>
+          )}
+          <button
+            type="button"
             onClick={handleExit}
             className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-slate-900/60 text-slate-300 backdrop-blur-sm transition-colors hover:bg-slate-800 hover:text-white"
             title={t('presentation.exit')}
@@ -194,6 +278,14 @@ export default function PresentationView() {
           </button>
         </div>
       </div>
+      {fullscreenError && (
+        <p
+          role="alert"
+          className="absolute top-16 right-4 z-20 rounded bg-red-900 p-2 text-sm text-white"
+        >
+          {t('presentation.fullscreenError')}
+        </p>
+      )}
 
       {/* Main Content Area */}
       <div
@@ -210,7 +302,7 @@ export default function PresentationView() {
               />
             ) : (
               <div className="flex aspect-video w-full max-w-3xl items-center justify-center rounded-lg border-2 border-dashed border-slate-800 bg-slate-900/50">
-                <span className="text-slate-600">{t('scene.noImage')}</span>
+                <span className="text-white">{t('scene.noImage')}</span>
               </div>
             )}
           </div>
@@ -232,7 +324,7 @@ export default function PresentationView() {
                 <Video className="mt-1 h-5 w-5 shrink-0 text-slate-400" />
                 <div>
                   <h3 className="mb-1 text-xs font-semibold tracking-wider text-slate-500 uppercase">
-                    {t('presentation.action')}
+                    {t(`scene.${features.actionLabel}`)}
                   </h3>
                   <p className="min-w-0 text-xl leading-relaxed text-slate-100 italic [overflow-wrap:anywhere]">
                     {currentScene.action}
@@ -241,31 +333,15 @@ export default function PresentationView() {
               </div>
             )}
 
-            {currentScene.audio?.dialogue && (
-              <FieldBlock label={t('presentation.dialogue')} value={currentScene.audio.dialogue} />
-            )}
             {showSoundEffects && currentScene.audio?.soundEffects && (
               <FieldBlock label={t('presentation.sound')} value={currentScene.audio.soundEffects} />
-            )}
-            {((showCameraSize && (currentScene.camera?.shotSize || currentScene.camera?.angle)) ||
-              (showCameraMovement && currentScene.camera?.movement)) && (
-              <FieldBlock
-                label={t('presentation.camera')}
-                value={[
-                  showCameraSize ? currentScene.camera.shotSize : '',
-                  showCameraSize ? currentScene.camera.angle : '',
-                  showCameraMovement ? currentScene.camera.movement : '',
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              />
             )}
             {showLocation && currentScene.location && (
               <FieldBlock label={t('presentation.location')} value={currentScene.location} />
             )}
             {showMaterials && currentScene.materials?.length ? (
               <FieldBlock
-                label={t('presentation.materials')}
+                label={t(`scene.${features.materialsLabel ?? 'materialsLabel'}`)}
                 value={currentScene.materials.join(', ')}
               />
             ) : null}
@@ -273,7 +349,8 @@ export default function PresentationView() {
             {/* Custom Fields — nur Felder mit aktiver Definition, mit Label. */}
             {currentScene.customFields &&
               (fieldDefinitions ?? []).map((definition) => {
-                if (!isPresetVisible(definition.key, productType, complexity)) return null;
+                if (!isPresetVisible(definition.key, productType, complexity, customMedium))
+                  return null;
                 const value = currentScene.customFields?.[definition.key];
                 if (!value) return null;
                 return (
@@ -290,6 +367,37 @@ export default function PresentationView() {
           </div>
         </div>
       </div>
+
+      {showNotes && (
+        <aside
+          aria-label={t('presentation.notes')}
+          className="max-h-[40vh] overflow-y-auto border-t border-slate-700 bg-slate-900 px-6 py-4"
+        >
+          <h2 className="mb-3 text-lg font-semibold">
+            {currentScene.title || t('presentation.sceneNumber', { n: currentIndex + 1 })}
+          </h2>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {currentScene.action && (
+              <FieldBlock label={t(`scene.${features.actionLabel}`)} value={currentScene.action} />
+            )}
+            {currentScene.text && (
+              <FieldBlock label={t('presentation.text')} value={currentScene.text} />
+            )}
+            {showSoundEffects && currentScene.audio?.soundEffects && (
+              <FieldBlock label={t('presentation.sound')} value={currentScene.audio.soundEffects} />
+            )}
+            {showLocation && currentScene.location && (
+              <FieldBlock label={t('presentation.location')} value={currentScene.location} />
+            )}
+            {showMaterials && currentScene.materials.length > 0 && (
+              <FieldBlock
+                label={t(`scene.${features.materialsLabel ?? 'materialsLabel'}`)}
+                value={currentScene.materials.join(', ')}
+              />
+            )}
+          </div>
+        </aside>
+      )}
 
       {/* Navigation Overlays */}
       <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center px-4">
@@ -312,7 +420,7 @@ export default function PresentationView() {
           <ChevronRight className="h-8 w-8" />
         </button>
       </div>
-    </div>
+    </main>
   );
 }
 

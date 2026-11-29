@@ -2,12 +2,18 @@ import type {
   Complexity,
   CustomFieldDefinition,
   CustomFieldType,
+  CustomMedium,
   MetaData,
   ProductType,
 } from './types';
-import { COMPLEXITY_RANK, FORMAT_SPECS } from './formatConfig';
-import { generateId } from '../shared/utils/idGenerator';
-import i18n from '../shared/i18n';
+import {
+  COMPLEXITY_RANK,
+  FORMAT_SPECS,
+  getEffectiveProductType,
+  resolveFormatSpec,
+} from './formatConfig';
+import { generateId } from './idGenerator';
+import type { Translate } from './translation';
 
 export const MAX_CUSTOM_FIELDS = 20;
 export const MAX_CUSTOM_FIELD_LABEL_LENGTH = 60;
@@ -51,10 +57,11 @@ export function isPresetVisible(
   key: string,
   activeProductType: ProductType,
   complexity: Complexity,
+  customMedium?: CustomMedium,
 ): boolean {
   if (isRetiredPreset(key)) return false;
   const owner = presetProductType(key);
-  if (owner && owner !== activeProductType) return false;
+  if (owner && owner !== getEffectiveProductType(activeProductType, customMedium)) return false;
   const minimum = presetFieldMinComplexity(key);
   return !minimum || COMPLEXITY_RANK[complexity] >= COMPLEXITY_RANK[minimum];
 }
@@ -64,37 +71,49 @@ export function isPresetVisible(
  * Presets des aktiven Formats. Ausgeblendete Presets (anderes Format, retired)
  * bleiben als Daten erhalten, belegen aber weder Platz noch Labelnamen.
  */
-export function isActiveField(key: string, activeProductType: ProductType): boolean {
+export function isActiveField(
+  key: string,
+  activeProductType: ProductType,
+  customMedium?: CustomMedium,
+): boolean {
   if (isRetiredPreset(key)) return false;
   const owner = presetProductType(key);
-  return !owner || owner === activeProductType;
+  return !owner || owner === getEffectiveProductType(activeProductType, customMedium);
 }
 
 export function countActiveFields(
   definitions: CustomFieldDefinition[],
   activeProductType: ProductType,
+  customMedium?: CustomMedium,
 ): number {
-  return definitions.filter((definition) => isActiveField(definition.key, activeProductType))
-    .length;
+  return definitions.filter((definition) =>
+    isActiveField(definition.key, activeProductType, customMedium),
+  ).length;
 }
 
 function normalizedLabel(label: string): string {
   return label.trim().toLocaleLowerCase('de');
 }
 
-export function getFormatPreset(productType: ProductType): CustomFieldDefinition[] {
-  const presets = FORMAT_SPECS[productType].presets.filter((definition) => !definition.retired);
+export function getFormatPreset(
+  productType: ProductType,
+  translate: Translate,
+  customMedium?: CustomMedium,
+): CustomFieldDefinition[] {
+  const presets = resolveFormatSpec(productType, customMedium).presets.filter(
+    (definition) => !definition.retired,
+  );
   return presets.map((definition) => {
     const base: CustomFieldDefinition = {
       key: definition.key,
-      label: i18n.t(definition.labelKey),
+      label: translate(definition.labelKey),
     };
     if (definition.descriptionKey) {
-      base.description = i18n.t(definition.descriptionKey);
+      base.description = translate(definition.descriptionKey);
     }
     if (definition.type === 'select' && definition.optionKeys) {
       base.type = 'select';
-      base.options = definition.optionKeys.map((optionKey) => i18n.t(optionKey));
+      base.options = definition.optionKeys.map((optionKey) => translate(optionKey));
     }
     return base;
   });
@@ -104,18 +123,18 @@ export function validateCustomFieldLabel(
   label: string,
   definitions: CustomFieldDefinition[],
   ignoredKey?: string,
-): string | null {
+): 'labelEmpty' | 'labelTooLong' | 'labelDuplicate' | null {
   const trimmed = label.trim();
-  if (!trimmed) return i18n.t('fields.labelEmpty');
+  if (!trimmed) return 'labelEmpty';
   if (trimmed.length > MAX_CUSTOM_FIELD_LABEL_LENGTH) {
-    return i18n.t('fields.labelTooLong', { max: MAX_CUSTOM_FIELD_LABEL_LENGTH });
+    return 'labelTooLong';
   }
   const duplicate = definitions.some(
     (definition) =>
       definition.key !== ignoredKey &&
       normalizedLabel(definition.label) === normalizedLabel(trimmed),
   );
-  return duplicate ? i18n.t('fields.labelDuplicate') : null;
+  return duplicate ? 'labelDuplicate' : null;
 }
 
 /** Bereinigt Roh-Optionen: trimmen, leere weg, eindeutig, gekürzt, begrenzt. */
@@ -135,8 +154,8 @@ export function normalizeSelectOptions(options: string[]): string[] {
 }
 
 /** Prüft Auswahloptionen für ein Select-Feld. */
-export function validateSelectOptions(options: string[]): string | null {
-  return normalizeSelectOptions(options).length === 0 ? i18n.t('fields.optionsEmpty') : null;
+export function validateSelectOptions(options: string[]): 'optionsEmpty' | null {
+  return normalizeSelectOptions(options).length === 0 ? 'optionsEmpty' : null;
 }
 
 export function createCustomFieldDefinition(
@@ -162,9 +181,13 @@ export function createCustomFieldDefinition(
 export function mergeFormatPreset(
   definitions: CustomFieldDefinition[],
   productType: MetaData['productType'],
+  translate: Translate,
+  customMedium?: CustomMedium,
 ): { definitions: CustomFieldDefinition[]; added: number } {
-  const preset = getFormatPreset(productType);
-  const active = definitions.filter((definition) => isActiveField(definition.key, productType));
+  const preset = getFormatPreset(productType, translate, customMedium);
+  const active = definitions.filter((definition) =>
+    isActiveField(definition.key, productType, customMedium),
+  );
   const knownKeys = new Set(definitions.map((definition) => definition.key));
   const knownLabels = new Set(active.map((definition) => normalizedLabel(definition.label)));
   const missing = preset.filter(

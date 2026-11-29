@@ -3,7 +3,7 @@
 ## Zweck
 
 Storyboard-Creator ist eine Lern-Web-App, mit der Schülerinnen und Schüler
-Storyboards für Film, Fotostory oder Rede planen. Die App entsteht im Rahmen
+Storyboards für Film, Bild, Audio und Bühne in zehn Formaten planen. Die App entsteht im Rahmen
 des haak3-Webapp-Standards für unterrichtstaugliche, datensparsame Werkzeuge.
 
 ## Funktionsweise

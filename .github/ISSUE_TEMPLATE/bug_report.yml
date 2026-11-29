@@ -1,0 +1,36 @@
+name: Fehler melden
+description: Reproduzierbaren Fehler in Storyboard-Creator melden
+title: '[Fehler] '
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Bitte keine echten Projektdateien, Bilder oder personenbezogenen Daten von
+        Lernenden anhängen. Sicherheitslücken vertraulich nach SECURITY.md melden.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Schritte zur Reproduktion
+      description: Nutze ein synthetisches Beispielprojekt.
+      placeholder: "1. Format wählen\n2. Szene anlegen\n3. …"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Erwartetes Verhalten
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Tatsächliches Verhalten
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Umgebung
+      placeholder: 'App-Version, Browser, Betriebssystem, Gerät'
+    validations:
+      required: true

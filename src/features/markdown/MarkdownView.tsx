@@ -1,24 +1,34 @@
 import ReactMarkdown from 'react-markdown';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import A4Page from '../../app/layout/A4Page';
-import { useStoryboardStore } from '../../app/store/useStoryboardStore';
+import A4Page from '../../shared/ui/A4Page';
+import { useStoryboardStore } from '../../shared/store/useStoryboardStore';
 import { PATH_BY_STEP } from '../wizard/wizardPaths';
 
-export type ContentLanguage = 'de' | 'en';
+export type ContentLanguage = 'de' | 'en' | 'es' | 'fr' | 'nl';
 
 interface MarkdownViewProps {
   source: string;
   /** Sprache des Textes (nicht der UI): setzt `lang` am Inhalt für Screenreader
    *  und zeigt einen Hinweis, wenn die UI-Sprache davon abweicht. */
   contentLanguage: ContentLanguage;
+  /** Explicit German legal-text link without changing the user's interface preference. */
+  germanSource?: string;
 }
 
-export default function MarkdownView({ source, contentLanguage }: MarkdownViewProps) {
+export default function MarkdownView({ source, contentLanguage, germanSource }: MarkdownViewProps) {
+  const [searchParams] = useSearchParams();
+  if (germanSource && searchParams.get('lang') === 'de') {
+    source = germanSource;
+    contentLanguage = 'de';
+  }
   const { t, i18n } = useTranslation();
   const uiLanguage = i18n.resolvedLanguage ?? i18n.language;
   const showLanguageNote = uiLanguage !== contentLanguage;
   const wizardPath = useStoryboardStore((s) => PATH_BY_STEP[s.activeStep]);
+  const headingLines = source
+    .split('\n')
+    .flatMap((line, index) => (line.startsWith('## ') ? [index + 1] : []));
 
   return (
     <main id="main" tabIndex={-1} className="focus:outline-none">
@@ -38,7 +48,36 @@ export default function MarkdownView({ source, contentLanguage }: MarkdownViewPr
           lang={contentLanguage}
           className="prose prose-gray mt-6 max-w-none prose-headings:tracking-tight prose-a:text-blue-700 prose-a:decoration-blue-300 prose-a:underline-offset-3"
         >
-          <ReactMarkdown>{source}</ReactMarkdown>
+          <ReactMarkdown
+            components={{
+              a: ({ href, title, children }) => {
+                if (href?.startsWith('/'))
+                  return (
+                    <Link to={href} title={title}>
+                      {children}
+                    </Link>
+                  );
+                if (href?.startsWith('https://') || href?.startsWith('http://')) {
+                  return (
+                    <a href={href} title={title} target="_blank" rel="noopener noreferrer">
+                      {children}
+                    </a>
+                  );
+                }
+                return (
+                  <a href={href} title={title}>
+                    {children}
+                  </a>
+                );
+              },
+              h2: ({ node, ...props }) => {
+                const index = headingLines.indexOf(node?.position?.start.line ?? -1);
+                return <h2 {...props} id={index < 0 ? undefined : `section-${index + 1}`} />;
+              },
+            }}
+          >
+            {source}
+          </ReactMarkdown>
         </div>
       </A4Page>
     </main>

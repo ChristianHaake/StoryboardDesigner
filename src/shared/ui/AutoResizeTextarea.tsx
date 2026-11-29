@@ -5,7 +5,7 @@ import { inputClass } from './fieldStyles';
 type Props = TextareaHTMLAttributes<HTMLTextAreaElement>;
 
 function resize(el: HTMLTextAreaElement | null) {
-  if (!el) return;
+  if (!el || !el.getClientRects().length) return;
   // Leer: natürliche Höhe (rows) statt scrollHeight — der ist beim Mount
   // unzuverlässig, solange das Stylesheet noch nicht angewendet ist.
   if (el.value === '') {
@@ -13,7 +13,7 @@ function resize(el: HTMLTextAreaElement | null) {
     return;
   }
   el.style.height = 'auto';
-  el.style.height = `${el.scrollHeight}px`;
+  el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
 }
 
 export default function AutoResizeTextarea({ className = '', onInput, ...props }: Props) {
@@ -24,6 +24,30 @@ export default function AutoResizeTextarea({ className = '', onInput, ...props }
   useLayoutEffect(() => {
     resize(ref.current);
   }, [props.value]);
+
+  // Split view, viewport changes and appearance settings can wrap unchanged text.
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element || typeof ResizeObserver === 'undefined') return;
+    let previousWidth = -1;
+    const observer = new ResizeObserver(() => {
+      const width = element.clientWidth;
+      if (width !== previousWidth) {
+        previousWidth = width;
+        resize(element);
+      }
+    });
+    observer.observe(element);
+    const appearance = new MutationObserver(() => resize(element));
+    appearance.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-font', 'style'],
+    });
+    return () => {
+      observer.disconnect();
+      appearance.disconnect();
+    };
+  }, []);
 
   return (
     <textarea

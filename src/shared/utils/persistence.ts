@@ -47,16 +47,29 @@ export function scheduleAutosave(payload: AutosavePayload): void {
   // zurücksetzen, wenn inzwischen neuere Änderungen anstehen. Die Schreibkette
   // verhindert zusätzlich, dass alte IndexedDB-Writes neuere Daten überschreiben.
   const seq = ++saveSeq;
+  // Pending edits are not saved yet, including during the debounce interval.
+  emitStatus('saving');
   window.clearTimeout(timer);
   timer = window.setTimeout(() => {
-    emitStatus('saving');
     writeQueue = writeQueue
       .catch(() => undefined)
-      .then(() => {
+      .then(async () => {
         if (!latestPayload) {
           return Promise.all([del(AUTOSAVE_KEY), del(LEGACY_AUTOSAVE_KEY)]).then(() => undefined);
         }
-        return set(AUTOSAVE_KEY, latestPayload);
+        try {
+          await set(AUTOSAVE_KEY, latestPayload);
+        } catch (error: unknown) {
+          // One observed engine transaction aborted with a null error; its root
+          // cause is unknown. Retry only this narrow abort class once, in the
+          // same queue. Quota, clone and other errors remain visible immediately.
+          const aborted =
+            error === null || (error instanceof DOMException && error.name === 'AbortError');
+          if (!aborted) throw error;
+          // A newer edit/reset owns persistence now: never retry a stale payload.
+          if (seq !== saveSeq || !latestPayload) return;
+          await set(AUTOSAVE_KEY, latestPayload);
+        }
       })
       .then(() => {
         if (seq !== saveSeq) return;
@@ -67,7 +80,7 @@ export function scheduleAutosave(payload: AutosavePayload): void {
         // Autosave ist Sicherheitsnetz, kein Speichern — Fehler nicht eskalieren,
         // aber pending lassen, damit die beforeunload-Warnung greift.
         console.warn('Autosave fehlgeschlagen:', error);
-        emitStatus('error');
+        if (seq === saveSeq) emitStatus('error');
       });
   }, DEBOUNCE_MS);
 }

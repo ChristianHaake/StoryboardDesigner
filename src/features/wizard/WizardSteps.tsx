@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
-import { useStoryboardStore } from '../../app/store/useStoryboardStore';
+import { useStoryboardStore } from '../../shared/store/useStoryboardStore';
 
 // Durchgängiger 5-Schritt-Indikator (Format → Einrichten → Storyboard → Prüfen →
 // Export). Rein visuell; Navigation läuft weiter über die Schaltflächen der
@@ -15,13 +15,16 @@ export default function WizardSteps() {
 
   return (
     <nav aria-label={t('wizard.stepsLabel')} className="mb-8 print:hidden">
-      <ol className="flex items-center">
+      <ol className="flex min-w-0 items-center">
         {STEPS.map((key, i) => {
           const done = i < current;
           const active = i === current;
           const isLast = i === STEPS.length - 1;
           return (
-            <li key={key} className={`flex items-center gap-2.5 ${isLast ? '' : 'flex-1'}`}>
+            <li
+              key={key}
+              className={`flex min-w-0 items-center gap-1 sm:gap-2.5 ${isLast ? '' : 'flex-1'}`}
+            >
               <span
                 className={`inline-flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums transition-colors ${
                   active
@@ -49,7 +52,7 @@ export default function WizardSteps() {
               </span>
               {!isLast && (
                 <span
-                  className={`mx-2 h-px flex-1 ${done ? 'bg-blue-200' : 'bg-slate-200'}`}
+                  className={`mx-1 h-px min-w-0 flex-1 sm:mx-2 ${done ? 'bg-blue-200' : 'bg-slate-200'}`}
                   aria-hidden="true"
                 />
               )}

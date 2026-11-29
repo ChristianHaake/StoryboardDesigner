@@ -4,6 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="color-scheme" content="light dark" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f2ef" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#171717" media="(prefers-color-scheme: dark)" />
+    <meta name="description" content="Storyboards für Film, Foto, Audio und Bühne planen und lokal speichern." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Storyboard-Creator" />
+    <meta property="og:description" content="Storyboards für Film, Foto, Audio und Bühne planen und lokal speichern." />
+    <meta property="og:image" content="https://sbc.haak3.de/og-preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" href="/pwa-192x192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <!-- lang wird nach dem Mount per i18n-Sprache aktualisiert (App.tsx). -->
     <title>Storyboard-Creator</title>
     <!-- Theme/Schriftgröße vor dem ersten Paint setzen, sonst Flash (#2). -->
@@ -22,7 +35,11 @@
     </script>
   </head>
   <body>
+    <noscript>Diese App benötigt JavaScript. This app requires JavaScript.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/app/main.tsx"></script>
+    <!-- Cloudflare Web Analytics -->
+    <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "f0fc4764ce34406cbbb88fdf9dc97a57"}'></script>
+    <!-- End Cloudflare Web Analytics -->
   </body>
 </html>

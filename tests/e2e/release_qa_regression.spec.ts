@@ -13,13 +13,17 @@ async function createBasicProject(page: Page, name = 'Release QA') {
 }
 
 async function sceneActionValues(page: Page) {
-  return page
-    .getByLabel('Handlung / Bildbeschreibung')
-    .evaluateAll((fields) => fields.map((field) => (field as HTMLTextAreaElement).value));
+  const fields = await page.getByLabel('Handlung / Bildbeschreibung').all();
+  return Promise.all(fields.map((field) => field.inputValue()));
 }
 
 test.describe('Release QA regression smoke', () => {
-  test('exports, imports, creates PDF, and calls print', async ({ page }) => {
+  test('exports, imports, creates PDF, and calls print', async ({ page, browserName }) => {
+    // Linux WebKit normalizes spaces in suggested download filenames.
+    const basename =
+      browserName === 'webkit' && process.platform === 'linux'
+        ? 'Release_QA_Roundtrip'
+        : 'Release QA Roundtrip';
     test.setTimeout(90_000);
     await page.addInitScript(() => {
       (window as unknown as { __printCalled: boolean }).__printCalled = false;
@@ -35,7 +39,7 @@ test.describe('Release QA regression smoke', () => {
     await page.locator('button', { hasText: 'Speichern' }).click();
     const projectDownload = await projectDownloadPromise;
     const projectPath = await projectDownload.path();
-    expect(projectDownload.suggestedFilename()).toBe('Release QA Roundtrip.storyboard');
+    expect(projectDownload.suggestedFilename()).toBe(`${basename}.storyboard`);
     expect(projectPath).toBeTruthy();
     expect(fs.statSync(projectPath!).size).toBeGreaterThan(100);
 
@@ -61,7 +65,7 @@ test.describe('Release QA regression smoke', () => {
     await page.locator('button', { hasText: /^PDF$/ }).click();
     const pdfDownload = await pdfDownloadPromise;
     const pdfPath = await pdfDownload.path();
-    expect(pdfDownload.suggestedFilename()).toBe('Release QA Roundtrip.pdf');
+    expect(pdfDownload.suggestedFilename()).toBe(`${basename}.pdf`);
     expect(pdfPath).toBeTruthy();
     const pdfBytes = fs.readFileSync(pdfPath!);
     expect(pdfBytes.subarray(0, 5).toString('ascii')).toBe('%PDF-');
@@ -91,13 +95,13 @@ test.describe('Release QA regression smoke', () => {
       )
       .toBe(true);
     // Nach Druck/PDF kehrt die App automatisch zum Export-Schritt zurück.
-    await expect(page.locator('h1', { hasText: 'Dein Storyboard ist fertig!' })).toBeVisible();
+    await expect(page.locator('h1', { hasText: 'Dein Storyboard exportieren' })).toBeVisible();
 
     const exportScreenPdfDownloadPromise = page.waitForEvent('download', { timeout: 30_000 });
     await page.locator('button', { hasText: 'Als PDF herunterladen' }).click();
     const exportScreenPdfDownload = await exportScreenPdfDownloadPromise;
-    expect(exportScreenPdfDownload.suggestedFilename()).toBe('Release QA Roundtrip.pdf');
-    await expect(page.locator('h1', { hasText: 'Dein Storyboard ist fertig!' })).toBeVisible();
+    expect(exportScreenPdfDownload.suggestedFilename()).toBe(`${basename}.pdf`);
+    await expect(page.locator('h1', { hasText: 'Dein Storyboard exportieren' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Datei', exact: true }).click();
     await page.locator('button', { hasText: 'Zurücksetzen' }).click();
@@ -121,7 +125,7 @@ test.describe('Release QA regression smoke', () => {
     await page.getByLabel('Handlung / Bildbeschreibung').nth(2).fill('Drei');
 
     await page.locator('button[aria-label="Szene 1 löschen"]').click();
-    await page.locator('button', { hasText: 'Rückgängig' }).click();
+    await page.getByRole('status').getByRole('button', { name: 'Rückgängig' }).click();
     await expect.poll(async () => sceneActionValues(page)).toEqual(['Eins', 'Zwei', 'Drei']);
 
     await page.locator('button[aria-label="Szene 3 nach oben verschieben"]').click();
@@ -139,6 +143,13 @@ test.describe('Release QA regression smoke', () => {
       await expect(
         page.getByText(`Szene über Position ${sceneNumber} bewegt.`, { exact: true }),
       ).toBeAttached();
+      // The sensor installs keydown in a later task than its pickup announcement.
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          ),
+      );
       await handle.press('ArrowUp');
       await expect(
         page.getByText(`Szene über Position ${sceneNumber - 1} bewegt.`, { exact: true }),
@@ -191,7 +202,7 @@ test.describe('Release QA regression smoke', () => {
 
     const title = page.getByText(longTitle, { exact: true });
     await expect(title).toBeVisible();
-    await expect(page.getByText('Teilweise (OK)', { exact: true })).toBeVisible();
+    await expect(page.getByText('Teilweise ausgefüllt', { exact: true })).toBeVisible();
 
     const metrics = await page.evaluate(() => ({
       innerWidth: window.innerWidth,

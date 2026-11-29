@@ -24,3 +24,17 @@ describe('wizard paths', () => {
     }
   });
 });
+
+it('requires a medium for custom projects before direct editor navigation', () => {
+  expect(
+    clampStep('editor', { hasContent: true, projectName: 'Example', productType: 'custom' }),
+  ).toBe('setup');
+  expect(
+    clampStep('editor', {
+      hasContent: true,
+      projectName: 'Example',
+      productType: 'custom',
+      customMedium: 'audio',
+    }),
+  ).toBe('editor');
+});

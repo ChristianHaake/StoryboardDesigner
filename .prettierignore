@@ -1,0 +1,5 @@
+# Byte-preserved upstream files verified by creator-source.lock.json
+src/creator/
+tests/creator/
+scripts/sync-creator.mjs
+docs/creator/abnahme.md

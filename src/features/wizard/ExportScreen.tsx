@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { useStoryboardStore } from '../../app/store/useStoryboardStore';
+import { useStoryboardStore } from '../../shared/store/useStoryboardStore';
 import {
   AlertCircle,
   ArrowLeft,
@@ -10,21 +10,29 @@ import {
   Play,
   Printer,
 } from 'lucide-react';
-import { useDocumentActions } from '../../shared/hooks/useDocumentActions';
-import { hasNoEmptyScenes } from '../../domain/sceneStatus';
+import { useDocumentActions } from '../document/useDocumentActions';
+import { areAllScenesComplete } from '../../domain/sceneStatus';
 import { buttonPrimary, buttonSecondary } from '../../shared/ui/fieldStyles';
 import WizardSteps from './WizardSteps';
 
 export default function ExportScreen() {
   const { t } = useTranslation();
   const setWizardStep = useStoryboardStore((s) => s.setWizardStep);
-  const { saveBusy, pdfBusy, saveProject, exportPdf, print } = useDocumentActions();
+  const { saveBusy, pdfBusy, saveProject, exportPdf, exportFeedbackPdf, print, printFeedback } =
+    useDocumentActions();
+  const feedbackMode = useStoryboardStore((s) => s.feedbackMode);
   const scenes = useStoryboardStore((s) => s.scenes);
   const imageUrls = useStoryboardStore((s) => s.imageUrls);
   const productType = useStoryboardStore((s) => s.metaData.productType);
+  const customMedium = useStoryboardStore((s) => s.metaData.customMedium);
   const complexity = useStoryboardStore((s) => s.metaData.complexity);
   const fieldDefinitions = useStoryboardStore((s) => s.fieldDefinitions);
-  const ready = hasNoEmptyScenes(scenes, imageUrls, { productType, complexity, fieldDefinitions });
+  const ready = areAllScenesComplete(scenes, imageUrls, {
+    productType,
+    customMedium,
+    complexity,
+    fieldDefinitions,
+  });
 
   return (
     <div className="mx-auto max-w-3xl py-8 px-4 sm:px-6 lg:px-8 fade-in">
@@ -94,6 +102,15 @@ export default function ExportScreen() {
           >
             {pdfBusy ? t('wizard.exportPdfBusy') : t('wizard.exportPdfFile')}
           </button>
+          {feedbackMode && (
+            <button
+              onClick={exportFeedbackPdf}
+              disabled={pdfBusy}
+              className={`${buttonSecondary} mt-3 w-full py-3`}
+            >
+              {t('feedback.exportPdf')}
+            </button>
+          )}
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col items-center text-center">
@@ -105,6 +122,11 @@ export default function ExportScreen() {
           <button onClick={print} className={`${buttonSecondary} w-full py-3`}>
             {t('topbar.print')}
           </button>
+          {feedbackMode && (
+            <button onClick={printFeedback} className={`${buttonSecondary} mt-3 w-full py-3`}>
+              {t('feedback.print')}
+            </button>
+          )}
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col items-center text-center">

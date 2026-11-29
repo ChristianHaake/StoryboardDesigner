@@ -26,21 +26,28 @@ without switching tools.
 1. **Choose a format** and set up the project (name, topic, subject, group).
 2. Fill in the **planning**: logline, objective, roles, resources — this sharpens
    the idea before the first scene.
-3. Create **scenes** and describe image, voiceover and notes.
-4. **Review**: the app flags empty scenes.
+3. Create **scenes** and describe the image, action and spoken text. Camera fields appear at **Advanced** level for suitable video formats.
+4. **Review**: the app names missing images, actions and text and filters incomplete scenes. Text is optional for stop motion; audio formats do not need an image.
 5. **Export** as a `.storyboard` file (editable later), PDF or printout;
    **present** for a beamer or screen.
+
+You can change the format later in Set up; scenes and values are retained.
+Local examples are available from **Examples** in the footer. The app asks
+before replacing a project. Browser Back, direct step URLs and reload retain
+the reached step.
 
 ## Feedback feature
 
 The **Comments** toggle in the top bar reveals a comment field per scene. You or
 peers can give targeted feedback right on the storyboard. Comments are stored in
-the `.storyboard` file and can be marked as done.
+the `.storyboard` file and can be marked as done. Ordinary PDF and print leave
+comments out; **Feedback PDF** and **Print feedback** are available in Comments
+mode.
 
 ## Privacy
 
 The app runs **entirely in the browser**. There are no accounts, no sign-in and
-no server transfer — text and images stay on the device. This keeps data use
+no transfer of project content — text and images stay on the device. This keeps data use
 minimal. Still note:
 
 - The automatic save applies to **one device and one browser** only. On shared or

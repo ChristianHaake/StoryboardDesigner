@@ -1,5 +1,7 @@
 # Impressum
 
+_Entwurf: vor Veröffentlichung durch den Betreiber zu prüfen._
+
 ## Angaben gemäß § 5 DDG
 
 Christian Haake  
@@ -9,7 +11,7 @@ Deutschland
 
 ## Kontakt
 
-E-Mail: christianhaake@gmail.com
+E-Mail: apps@haak3.de
 
 ## Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV
 

@@ -1,7 +1,7 @@
 import { useState, memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SceneComment } from '../../domain/types';
-import { useStoryboardStore } from '../../app/store/useStoryboardStore';
+import { useStoryboardStore } from '../../shared/store/useStoryboardStore';
 import { buttonPrimary } from '../../shared/ui/fieldStyles';
 import { MessageSquare, X } from 'lucide-react';
 

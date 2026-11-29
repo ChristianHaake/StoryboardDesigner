@@ -283,7 +283,9 @@ export async function importProject(
     project = decodeProject(raw);
   } catch (error: unknown) {
     throw new ImportError(
-      error instanceof ProjectValidationError ? error.message : i18n.t('errors.invalidFormat'),
+      error instanceof ProjectValidationError
+        ? i18n.t(`errors.${error.code}`, error.params)
+        : i18n.t('errors.invalidFormat'),
     );
   }
 

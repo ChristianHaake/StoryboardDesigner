@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useStoryboardStore } from '../../app/store/useStoryboardStore';
+import { useStoryboardStore } from '../../shared/store/useStoryboardStore';
 import { useShallow } from 'zustand/react/shallow';
 
 // Szenen-Navigator (#5): nummerierte Sprungziele. Klick scrollt zur Szene und
@@ -33,7 +33,7 @@ export default function SceneNavigator() {
       <span className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
         {t('navigator.heading')}
       </span>
-      <ul className="flex flex-wrap gap-1.5">
+      <ul className="flex max-h-52 w-full flex-wrap content-start gap-1.5 overflow-y-auto overscroll-contain">
         {sceneIds.map((id, index) => (
           <li key={id}>
             <button

@@ -65,12 +65,14 @@ test.describe('Wizard steps in the URL', () => {
 
   test('content pages return to the step they were opened from', async ({ page }) => {
     await reachEditor(page);
+    await page.getByRole('button', { name: 'Rechtliches und Hilfe' }).click();
     await page.getByRole('link', { name: 'Hilfe', exact: true }).click();
     await expect(page).toHaveURL(/\/hilfe$/);
-    await page.getByRole('link', { name: /Zurück zum Editor/ }).click();
+    await page.getByRole('link', { name: /Zurück zur App/ }).click();
     await expect(page).toHaveURL(/\/editor$/);
     await expect(page.locator('h1', { hasText: 'URL Test' })).toBeVisible();
 
+    await page.getByRole('button', { name: 'Rechtliches und Hilfe' }).click();
     await page.getByRole('link', { name: 'Hilfe', exact: true }).click();
     await page.goBack();
     await expect(page).toHaveURL(/\/editor$/);
@@ -87,6 +89,42 @@ test.describe('Wizard steps in the URL', () => {
     await page.keyboard.press('Escape');
     await expect(page).toHaveURL(/\/editor$/);
     await expect(page.locator('h1', { hasText: 'URL Test' })).toBeVisible();
+  });
+
+  test('presentation notes and swipe navigation use existing scene content', async ({ page }) => {
+    await reachEditor(page);
+    await page.locator('button', { hasText: 'Szene hinzufügen' }).click();
+    await page.getByLabel('Handlung / Bildbeschreibung').fill('Erste Szene');
+    await page.locator('button', { hasText: 'Szene hinzufügen' }).click();
+    await page.getByRole('link', { name: 'Präsentieren' }).click();
+    await expect(page).toHaveURL(/\/play$/);
+
+    await page.getByRole('button', { name: 'Sprechernotizen' }).click();
+    await expect(page.getByRole('complementary', { name: 'Sprechernotizen' })).toContainText(
+      'Erste Szene',
+    );
+
+    await page.evaluate(() => {
+      const target = document.querySelector('main');
+      if (!target) throw new Error('Presentation missing');
+      const start = new Event('touchstart', { bubbles: true });
+      Object.defineProperty(start, 'touches', { value: [{ clientX: 240, clientY: 300 }] });
+      target.dispatchEvent(start);
+      const end = new Event('touchend', { bubbles: true });
+      Object.defineProperty(end, 'changedTouches', { value: [{ clientX: 100, clientY: 305 }] });
+      target.dispatchEvent(end);
+    });
+    await expect(page.getByText('2 / 2')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sprechernotizen' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    if (await page.evaluate(() => 'requestFullscreen' in document.documentElement)) {
+      await page.getByRole('button', { name: 'Vollbild einschalten' }).click();
+      await expect(page.getByRole('button', { name: 'Vollbild beenden' })).toBeVisible();
+      await page.getByRole('button', { name: 'Vollbild beenden' }).click();
+      await expect(page.getByRole('button', { name: 'Vollbild einschalten' })).toBeVisible();
+    }
   });
 
   test('print from the export step returns to /export without extra history', async ({ page }) => {

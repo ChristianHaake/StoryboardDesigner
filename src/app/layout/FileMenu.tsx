@@ -75,7 +75,7 @@ export default function FileMenu({ onLoad, onSave, onReset, saveBusy }: FileMenu
       {open && (
         <div
           id={menuId}
-          className="absolute top-full left-0 z-50 mt-1.5 w-52 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"
+          className="file-menu-panel absolute top-full left-0 z-50 mt-1.5 w-52 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"
         >
           <button
             type="button"

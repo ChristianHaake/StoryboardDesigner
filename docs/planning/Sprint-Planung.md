@@ -1,3 +1,5 @@
+> **Historisches Planungsdokument.** Aussagen zu Funktionen, Architektur und Status können vom aktuellen Stand abweichen. Maßgeblich sind [README](../../README.md), [Architektur](../architecture.md) und die laufende Implementierung.
+
 Historisches Planungsdokument — alle Sprints 1–12 abgeschlossen (Stand: Version 1.2). Aktueller Ist-Zustand: [architecture.md](../architecture.md).
 
 Die technische Umsetzung wird in Sprints unterteilt. Der Entwickler übernimmt die volle Kontrolle über das Repository, die Commits und das Deployment.

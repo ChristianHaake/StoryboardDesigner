@@ -79,8 +79,7 @@ function sceneWithImage(id: string, imageFileName: string) {
     title: '',
     action: '',
     text: '',
-    audio: { dialogue: '', soundEffects: '', music: '' },
-    camera: { shotSize: '', angle: '', movement: '' },
+    audio: { soundEffects: '' },
     location: '',
     materials: [],
   };
@@ -96,8 +95,7 @@ describe('zipHandler', () => {
       title: '',
       action: '',
       text: '',
-      audio: { dialogue: '', soundEffects: '', music: '' },
-      camera: { shotSize: '', angle: '', movement: '' },
+      audio: { soundEffects: '' },
       location: '',
       materials: [],
     };
@@ -126,8 +124,7 @@ describe('zipHandler', () => {
       title: '',
       action: '',
       text: '',
-      audio: { dialogue: '', soundEffects: '', music: '' },
-      camera: { shotSize: '', angle: '', movement: '' },
+      audio: { soundEffects: '' },
       location: '',
       materials: [],
     }));
@@ -154,8 +151,7 @@ describe('zipHandler', () => {
         title: '',
         action: '',
         text: '',
-        audio: { dialogue: '', soundEffects: '', music: '' },
-        camera: { shotSize: '', angle: '', movement: '' },
+        audio: { soundEffects: '' },
         location: '',
         materials: [],
 
@@ -168,7 +164,7 @@ describe('zipHandler', () => {
     });
 
     const imported = await importProject(new Blob([archive]));
-    expect(imported.project.version).toBe('1.5');
+    expect(imported.project.version).toBe('1.7');
     expect(imported.project.fieldDefinitions).toEqual(data.fieldDefinitions);
     expect(imported.project.scenes[0]?.customFields).toEqual({ 'custom:light': 'Warm' });
   });
@@ -184,8 +180,7 @@ describe('zipHandler', () => {
         title: '',
         action: '',
         text: '',
-        audio: { dialogue: '', soundEffects: '', music: '' },
-        camera: { shotSize: '', angle: '', movement: '' },
+        audio: { soundEffects: '' },
         location: '',
         materials: [],
       },
@@ -215,8 +210,7 @@ describe('zipHandler', () => {
       title: '',
       action: '',
       text: '',
-      audio: { dialogue: '', soundEffects: '', music: '' },
-      camera: { shotSize: '', angle: '', movement: '' },
+      audio: { soundEffects: '' },
       location: '',
       materials: [],
     }));
@@ -277,8 +271,6 @@ describe('zipHandler', () => {
       'images/huge.png': hugePng,
     });
 
-    await expect(importProject(new Blob([archive]))).rejects.toThrow(
-      'Bild ist zu groß in Pixeln',
-    );
+    await expect(importProject(new Blob([archive]))).rejects.toThrow('Bild ist zu groß in Pixeln');
   });
 });

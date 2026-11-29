@@ -1,3 +1,5 @@
+> **Historisches Planungsdokument.** Aussagen zu Funktionen, Architektur und Status können vom aktuellen Stand abweichen. Maßgeblich sind [README](../../README.md), [Architektur](../architecture.md) und die laufende Implementierung.
+
 Für eine strukturierte und wartbare Entwicklung müssen klare Vorgaben (Guidelines) definiert werden. Diese Standards sichern die Code-Qualität und erleichtern zukünftige Erweiterungen.
 
 ## Entwicklungsvorgaben (Guidelines)

@@ -1,47 +1,55 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import DisplaySettings from './DisplaySettings';
-import { Code2, Coffee } from 'lucide-react';
+import { Coffee } from 'lucide-react';
+import { CreatorFooter } from '../../creator/CreatorFooter';
 
 export default function Footer() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   return (
-    <footer className="mt-auto border-t border-slate-200 bg-white/95 shadow-[0_-10px_28px_rgba(15,23,42,0.05)] print:hidden">
-      <div className="mx-auto flex max-w-screen-xl flex-wrap items-center gap-2 px-4 py-3 sm:gap-3">
-        <span className="shrink-0 text-xs font-semibold text-slate-600 max-md:hidden">
-          {t('footer.localNote')}
-        </span>
-        <nav
-          aria-label={t('footer.nav')}
-          className="flex min-w-0 flex-1 basis-full flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-slate-600 sm:basis-auto [&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center [&_a]:justify-center [&_a]:rounded-lg [&_a]:px-2 [&_a]:transition-colors [&_a]:hover:bg-slate-100 [&_a]:hover:text-blue-600"
-        >
-          <Link to="/hilfe">{t('footer.help')}</Link>
-          <Link to="/ueber">{t('footer.about')}</Link>
-          <Link to="/datenschutz">{t('footer.privacy')}</Link>
-          <Link to="/impressum">{t('footer.imprint')}</Link>
-        </nav>
-        <DisplaySettings />
+    <CreatorFooter
+      locale={i18n.resolvedLanguage ?? i18n.language}
+      className="family-footer print:hidden"
+      innerClassName="family-footer__inner"
+      navigationLabel={t('footer.nav')}
+      identity={
+        <div className="family-footer__identity">
+          <div className="family-footer__identity-copy">
+            <a
+              className="family-footer__credit"
+              href="https://haak3.de/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <strong>haak3</strong>
+            </a>
+            <span className="family-footer__local-note">{t('footer.local')}</span>
+          </div>
+          <Link className="family-footer__support" to="/unterstuetzung">
+            <Coffee size={18} strokeWidth={1.5} aria-hidden="true" />
+            {t('footer.support')}
+          </Link>
+        </div>
+      }
+      links={null}
+      actions={
         <a
-          href="https://buymeacoffee.com/Haake"
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-black bg-[#ffdd00] px-3 text-xs font-bold text-black transition-[background-color,transform] motion-safe:active:scale-[0.96] hover:bg-[#ffe838] max-sm:px-3"
-        >
-          <Coffee className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
-          <span className="max-sm:hidden">{t('footer.coffee')}</span>
-        </a>
-        <a
+          className="family-footer__repository"
           href="https://github.com/ChristianHaake/StoryboardDesigner"
           target="_blank"
-          rel="noreferrer"
-          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 text-slate-500 transition-[color,background-color,transform] motion-safe:active:scale-[0.96] hover:bg-slate-100 hover:text-slate-900"
-          title={t('footer.repository')}
-          aria-label={t('footer.repository')}
+          rel="noopener noreferrer"
+          aria-label={`Storyboard-Creator: ${t('footer.repository')} (GitHub)`}
         >
-          <Code2 className="h-5 w-5" strokeWidth={1.5} />
-          <span className="max-sm:sr-only">{t('footer.repository')}</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.2.8-.6v-2.1c-3.3.7-4-1.4-4-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.4-1.3-5.4-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0C17.9 4.8 19 5.1 19 5.1c.6 1.6.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.4 5.9.4.4.8 1.1.8 2.2v3.7c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"
+            />
+          </svg>
+          <span className="family-footer__tooltip" aria-hidden="true">
+            {t('footer.repository')} (GitHub)
+          </span>
         </a>
-      </div>
-    </footer>
+      }
+    />
   );
 }

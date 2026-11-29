@@ -26,3 +26,6 @@ npm-debug.log*
 .env
 .env.local
 .claude/launch.json
+
+# Locally verified compatible release recovery artifact
+dist-recovery/

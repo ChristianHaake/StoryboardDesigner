@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PRODUCT_TYPES } from './formatConfig';
+import { translateDomain } from '../shared/i18n/translateDomain';
 import {
   MAX_CUSTOM_FIELDS,
   countActiveFields,
@@ -16,7 +17,7 @@ import {
 
 describe('customFields', () => {
   it('provides stable format presets with a select shot-size', () => {
-    const film = getFormatPreset('shortFilm');
+    const film = getFormatPreset('shortFilm', translateDomain);
     expect(film.map((definition) => definition.key)).toEqual([
       'preset:shortFilm:shot-size',
       'preset:shortFilm:camera-movement',
@@ -29,7 +30,10 @@ describe('customFields', () => {
     expect(shotSize.options).not.toContain('Froschperspektive');
     expect(shotSize.options).toContain('Amerikanische Einstellung');
     expect(film.every((definition) => definition.description)).toBe(true);
-    expect(getFormatPreset('custom')).toEqual([]);
+    expect(getFormatPreset('custom', translateDomain).map((definition) => definition.key)).toEqual([
+      'preset:custom:shot-size',
+      'preset:custom:camera-movement',
+    ]);
   });
 
   it('shows known presets only for their owner format and minimum detail level', () => {
@@ -43,7 +47,7 @@ describe('customFields', () => {
 
   it('merges missing presets without duplicate keys or labels', () => {
     const existing = [{ key: 'custom:camera', label: 'Kameraeinstellung' }];
-    const merged = mergeFormatPreset(existing, 'shortFilm');
+    const merged = mergeFormatPreset(existing, 'shortFilm', translateDomain);
 
     // shot-size wird wegen Label-Dublette übersprungen; nur Bewegung kommt dazu.
     expect(merged.added).toBe(1);
@@ -55,14 +59,14 @@ describe('customFields', () => {
 
   it('validates labels independently of casing', () => {
     const definitions = [{ key: 'one', label: 'Kernaussage' }];
-    expect(validateCustomFieldLabel('  ', definitions)).toContain('eingeben');
-    expect(validateCustomFieldLabel('kernaussage', definitions)).toContain('bereits');
+    expect(validateCustomFieldLabel('  ', definitions)).toBe('labelEmpty');
+    expect(validateCustomFieldLabel('kernaussage', definitions)).toBe('labelDuplicate');
     expect(validateCustomFieldLabel('Visualisierung', definitions)).toBeNull();
   });
 
   it('normalizes and validates select options', () => {
     expect(normalizeSelectOptions([' Totale ', 'Nah', 'nah', ''])).toEqual(['Totale', 'Nah']);
-    expect(validateSelectOptions([' ', ''])).toContain('Auswahloption');
+    expect(validateSelectOptions([' ', ''])).toBe('optionsEmpty');
     expect(validateSelectOptions(['Totale'])).toBeNull();
   });
 
@@ -79,7 +83,7 @@ describe('customFields', () => {
       label: `Feld ${index}`,
     }));
 
-    expect(mergeFormatPreset(definitions, 'shortFilm')).toEqual({
+    expect(mergeFormatPreset(definitions, 'shortFilm', translateDomain)).toEqual({
       definitions,
       added: 0,
     });
@@ -97,9 +101,13 @@ describe('customFields', () => {
     it('shows every target preset after switching between any two formats', () => {
       for (const from of PRODUCT_TYPES) {
         for (const to of PRODUCT_TYPES) {
-          const { definitions } = mergeFormatPreset(getFormatPreset(from), to);
+          const { definitions } = mergeFormatPreset(
+            getFormatPreset(from, translateDomain),
+            to,
+            translateDomain,
+          );
           expect(activeKeys(definitions, to), `${from} -> ${to}`).toEqual(
-            getFormatPreset(to).map((definition) => definition.key),
+            getFormatPreset(to, translateDomain).map((definition) => definition.key),
           );
         }
       }
@@ -111,9 +119,15 @@ describe('customFields', () => {
         ['shortFilm', 'stopMotion'],
         ['fotostory', 'comic'],
       ] as const) {
-        const there = mergeFormatPreset(getFormatPreset(a), b).definitions;
-        const back = mergeFormatPreset(there, a).definitions;
-        expect(activeKeys(back, a)).toEqual(getFormatPreset(a).map((definition) => definition.key));
+        const there = mergeFormatPreset(
+          getFormatPreset(a, translateDomain),
+          b,
+          translateDomain,
+        ).definitions;
+        const back = mergeFormatPreset(there, a, translateDomain).definitions;
+        expect(activeKeys(back, a)).toEqual(
+          getFormatPreset(a, translateDomain).map((definition) => definition.key),
+        );
         expect(back.length).toBe(there.length); // keine Dubletten
       }
     });
@@ -123,15 +137,19 @@ describe('customFields', () => {
         key: `custom:${index}`,
         label: `Feld ${index}`,
       }));
-      const stale = getFormatPreset('stopMotion'); // unter shortFilm ausgeblendet
-      const merged = mergeFormatPreset([...userFields, ...stale], 'shortFilm');
+      const stale = getFormatPreset('stopMotion', translateDomain); // unter shortFilm ausgeblendet
+      const merged = mergeFormatPreset([...userFields, ...stale], 'shortFilm', translateDomain);
 
       expect(merged.added).toBe(1); // genau ein freier Platz für aktive Felder
       expect(countActiveFields(merged.definitions, 'shortFilm')).toBe(MAX_CUSTOM_FIELDS);
     });
 
     it('keeps user fields ahead of preset labels on collisions', () => {
-      const merged = mergeFormatPreset([{ key: 'custom:a', label: 'Kamerabewegung' }], 'shortFilm');
+      const merged = mergeFormatPreset(
+        [{ key: 'custom:a', label: 'Kamerabewegung' }],
+        'shortFilm',
+        translateDomain,
+      );
       expect(merged.definitions.filter((d) => d.label === 'Kamerabewegung')).toHaveLength(1);
     });
   });

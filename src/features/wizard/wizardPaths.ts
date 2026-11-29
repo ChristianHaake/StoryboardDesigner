@@ -1,4 +1,5 @@
-import type { WizardStep } from '../../app/store/types';
+import type { CustomMedium, ProductType } from '../../domain/types';
+import type { WizardStep } from '../../domain/wizardStep';
 
 // Jeder Wizard-Schritt hat eine eigene URL, damit der Zurück-Button des Browsers
 // einen Schritt zurückgeht und Reload/Lesezeichen den Schritt behalten.
@@ -22,9 +23,19 @@ export const STEP_BY_PATH: Partial<Record<string, WizardStep>> = Object.fromEntr
  */
 export function clampStep(
   step: WizardStep,
-  project: { hasContent: boolean; projectName: string },
+  project: {
+    hasContent: boolean;
+    projectName: string;
+    productType?: ProductType;
+    customMedium?: CustomMedium;
+  },
 ): WizardStep {
   if (step === 'start' || !project.hasContent) return 'start';
-  if (step === 'setup' || !project.projectName.trim()) return 'setup';
+  if (
+    step === 'setup' ||
+    !project.projectName.trim() ||
+    (project.productType === 'custom' && !project.customMedium)
+  )
+    return 'setup';
   return step;
 }

@@ -1,6 +1,7 @@
 // Zentrale Datenstrukturen der .storyboard-Datei (data.json), siehe Codingplan Abschnitt 2.
 
 export type Complexity = 'simple' | 'standard' | 'advanced';
+export type CustomMedium = 'video' | 'image' | 'audio' | 'stage';
 export type ProductType =
   | 'shortFilm'
   | 'explainerVideo'
@@ -20,6 +21,7 @@ export interface MetaData {
   subject: string;
   groupMembers: string[];
   productType: ProductType;
+  customMedium?: CustomMedium;
   complexity: Complexity;
   date: string;
 }
@@ -40,15 +42,7 @@ export interface SceneComment {
 }
 
 export interface SceneAudio {
-  dialogue: string;
   soundEffects: string;
-  music: string;
-}
-
-export interface SceneCamera {
-  shotSize: string;
-  angle: string;
-  movement: string;
 }
 
 export interface Scene {
@@ -59,7 +53,6 @@ export interface Scene {
   action: string;
   text: string;
   audio: SceneAudio;
-  camera: SceneCamera;
   location: string;
   materials: string[];
   altText?: string;

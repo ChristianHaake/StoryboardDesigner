@@ -1,5 +1,7 @@
 # Datenschutzerklärung
 
+_Entwurf: vor Veröffentlichung durch den Betreiber zu prüfen._
+
 ## 1. Verantwortlicher
 
 Verantwortlich für die Datenverarbeitung auf dieser Website:
@@ -9,7 +11,7 @@ Alte Ziegelei 7
 26197 Großenkneten  
 Deutschland
 
-E-Mail: christianhaake@gmail.com
+E-Mail: apps@haak3.de
 
 ## 2. Bereitstellung der Website
 
@@ -33,7 +35,7 @@ Weitere Informationen:
 
 Zur Bereitstellung der Domain, DNS-Dienste, Netzwerksicherheit sowie Performanceoptimierung wird Cloudflare eingesetzt. Dabei können technische Verbindungsdaten über die Infrastruktur von Cloudflare verarbeitet werden.
 
-Diese Anwendung verwendet keine Analyse- oder Tracking-Dienste.
+Diese Website verwendet Cloudflare Web Analytics. Das manuell eingebundene Skript wird von `static.cloudflareinsights.com` geladen und sendet einen Beacon an `cloudflareinsights.com/cdn-cgi/rum`. Dabei können Seitenpfad, Referrer sowie Browser- und Leistungsdaten verarbeitet werden. Weitere Informationen: [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/) und [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/).
 
 ## 4. Lokale Verarbeitung und Speicherung
 
@@ -41,7 +43,7 @@ Der Storyboard-Creator verarbeitet eingegebene Texte und ausgewählte Bilder lok
 
 Damit die Arbeit bei einem Neuladen der Seite nicht verloren geht, speichert die App das aktuelle Projekt einschließlich der Bilder automatisch in der lokalen Browserdatenbank IndexedDB. Diese Daten verbleiben auf dem verwendeten Gerät und können über die Browser-Einstellungen durch Löschen der Website-Daten entfernt werden.
 
-Zusätzlich speichert die App kleine Einstellungen im `localStorage`: die gewählte Sprache (`storyboard-creator:lang`), das Darstellungsdesign (`storyboard-creator:theme`) und die Schriftgröße (`storyboard-creator:fontScale`). Diese Werte enthalten keine Projektinhalte.
+Zusätzlich speichert die App kleine Einstellungen im `localStorage`: die gewählte Sprache (`storyboard-creator:lang`), das Darstellungsdesign (`storyboard-creator:theme`), die Schriftgröße (`storyboard-creator:fontScale`) und die bevorzugte geteilte Editor-/Vorschauansicht (`storyboard-creator:editor-split`). Diese Werte enthalten keine Projektinhalte.
 
 Alternativ entfernt der Eintrag **„Zurücksetzen"** im Menü **„Datei"** nach einer Bestätigung das aktuelle Projekt samt automatisch gespeichertem Stand und beginnt mit einem leeren Storyboard.
 
@@ -51,7 +53,7 @@ Beim lokalen Speichern wird eine `.storyboard`-Datei auf dem Gerät erzeugt. Bei
 
 ## 5. Externe Links
 
-Die App enthält Links zu externen Angeboten, zum Beispiel zum Quellcode auf GitHub und zu „Buy Me a Coffee". Diese Angebote werden nicht in die Seite eingebunden. Erst wenn du einen solchen Link anklickst, verlässt du diese Website; dann gelten die Datenschutzbestimmungen des jeweiligen Anbieters. Ohne Klick werden keine Daten an diese Anbieter übertragen.
+Die App enthält Links zu externen Angeboten, zum Beispiel zum Quellcode auf GitHub und zu „Buy Me a Coffee". Diese Angebote werden nicht in die Seite eingebunden. Die in Abschnitt 3 beschriebene Cloudflare Web Analytics ist davon getrennt. Erst wenn du einen externen Link anklickst, verlässt du diese Website; dann gelten die Datenschutzbestimmungen des jeweiligen Anbieters. Ohne Klick werden keine Daten an diese Anbieter übertragen.
 
 ## 6. Cookies
 
@@ -82,4 +84,4 @@ Außerdem haben Sie das Recht, Beschwerde bei einer Datenschutzaufsichtsbehörde
 
 Diese Datenschutzerklärung kann angepasst werden, wenn technische oder rechtliche Änderungen dies erforderlich machen. Es gilt jeweils die auf dieser Website veröffentlichte aktuelle Fassung.
 
-_Stand: Oktober 2026_
+_Stand: November 2026_

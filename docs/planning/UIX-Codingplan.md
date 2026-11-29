@@ -1,5 +1,8 @@
 # UI/UX-Designsystem
 
+> **Historisches Planungsdokument.** Aussagen zu Funktionen, Architektur und Status können vom aktuellen Stand abweichen. Maßgeblich sind [README](../../README.md), [Architektur](../architecture.md) und die laufende Implementierung.
+
+
 Stand nach Version 1.2 (SMC-Redesign). Die App verwendet eine dokumentenzentrierte Oberfläche im visuellen Stil von smc.haak3.de. Editor und Druckansicht teilen dieselbe Inhaltsstruktur; reine Bedienelemente werden im Druck ausgeblendet.
 
 ## 1. Gestaltungsprinzipien

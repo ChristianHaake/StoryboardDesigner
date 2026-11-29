@@ -3,7 +3,7 @@
 ## Purpose
 
 Storyboard-Creator is an educational web app that lets students plan storyboards
-for film, photo story or speech. It is built following the haak3 web app
+for film, images, audio and stage productions in ten formats. It is built following the haak3 web app
 standard for classroom-ready, privacy-conscious tools.
 
 ## How it works

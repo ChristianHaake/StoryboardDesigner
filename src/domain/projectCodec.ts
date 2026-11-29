@@ -1,11 +1,12 @@
 import type {
   CustomFieldDefinition,
+  CustomMedium,
   MetaData,
   Scene,
   SceneComment,
   StoryboardProject,
 } from './types';
-import { PRODUCT_TYPES } from './formatConfig';
+import { CUSTOM_MEDIA, PRODUCT_TYPES, isSceneDetailFieldVisible } from './formatConfig';
 import {
   MAX_CUSTOM_FIELDS,
   MAX_CUSTOM_FIELD_DESCRIPTION_LENGTH,
@@ -13,10 +14,9 @@ import {
   isActiveField,
   normalizeSelectOptions,
 } from './customFields';
-import { generateId } from '../shared/utils/idGenerator';
-import i18n from '../shared/i18n';
+import { generateId } from './idGenerator';
 
-export const PROJECT_VERSION = '1.5';
+export const PROJECT_VERSION = '1.7';
 export const MAX_SCENES = 200;
 export const MAX_COMMENTS_PER_SCENE = 100;
 export const MAX_COMMENT_LENGTH = 2000;
@@ -43,7 +43,27 @@ function validateComments(value: unknown): SceneComment[] | undefined {
   return comments.length > 0 ? comments : undefined;
 }
 
-export class ProjectValidationError extends Error {}
+export const PROJECT_VALIDATION_CODES = [
+  'versionMissing',
+  'versionInvalid',
+  'versionTooNew',
+  'invalidFormat',
+  'incompleteStructure',
+  'codecTooManyScenes',
+  'sceneCorrupt',
+  'invalidCustomMedium',
+] as const;
+export type ProjectValidationCode = (typeof PROJECT_VALIDATION_CODES)[number];
+
+export class ProjectValidationError extends Error {
+  constructor(
+    readonly code: ProjectValidationCode,
+    readonly params: Record<string, number> = {},
+  ) {
+    super(code);
+    this.name = 'ProjectValidationError';
+  }
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -51,6 +71,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function str(value: unknown, fallback = ''): string {
   return typeof value === 'string' ? value : fallback;
+}
+
+function appendLegacyValue(current: string, legacy: string): string {
+  if (!legacy.trim()) return current;
+  return current.trim() ? `${current}\n\n${legacy}` : legacy;
 }
 
 function imageFileName(value: unknown): string | null {
@@ -61,13 +86,15 @@ function imageFileName(value: unknown): string | null {
 }
 
 function validateVersion(value: unknown): string {
-  if (typeof value !== 'string') throw new ProjectValidationError(i18n.t('errors.versionMissing'));
-  const major = Number.parseInt(value.split('.')[0] ?? '', 10);
-  if (!Number.isInteger(major) || major < 1) {
-    throw new ProjectValidationError(i18n.t('errors.versionInvalid'));
+  if (typeof value !== 'string') throw new ProjectValidationError('versionMissing');
+  const match = /^(\d+)(?:\.(\d+))?$/.exec(value);
+  if (!match || Number(match[1]) < 1) {
+    throw new ProjectValidationError('versionInvalid');
   }
-  if (major > 1) {
-    throw new ProjectValidationError(i18n.t('errors.versionTooNew'));
+  const major = Number(match[1]);
+  const minor = Number(match[2] ?? 0);
+  if (major > 1 || (major === 1 && minor > 7)) {
+    throw new ProjectValidationError('versionTooNew');
   }
   return PROJECT_VERSION;
 }
@@ -75,6 +102,7 @@ function validateVersion(value: unknown): string {
 function validateFieldDefinitions(
   value: unknown,
   productType: MetaData['productType'],
+  customMedium?: CustomMedium,
 ): CustomFieldDefinition[] | undefined {
   if (!Array.isArray(value)) return undefined;
   const seenKeys = new Set<string>();
@@ -85,7 +113,7 @@ function validateFieldDefinitions(
     if (!isRecord(item)) continue;
     const key = str(item.key).trim();
     // Nur aktive Felder zählen gegen das Limit; ausgeblendete Presets sind endlich und eindeutig.
-    const active = isActiveField(key, productType);
+    const active = isActiveField(key, productType, customMedium);
     if (active && activeCount >= MAX_CUSTOM_FIELDS) continue;
     const label = str(item.label).trim().slice(0, MAX_CUSTOM_FIELD_LABEL_LENGTH);
     const description = str(item.description).trim().slice(0, MAX_CUSTOM_FIELD_DESCRIPTION_LENGTH);
@@ -122,24 +150,37 @@ function validateFieldDefinitions(
  * Normalisiert v1-Daten und verwirft unbekannte Felder kontrolliert.
  */
 export function decodeProject(raw: unknown): StoryboardProject {
-  if (!isRecord(raw)) throw new ProjectValidationError(i18n.t('errors.invalidFormat'));
+  if (!isRecord(raw)) throw new ProjectValidationError('invalidFormat');
   const version = validateVersion(raw.version);
+  const migrateLegacyFields = Number.parseInt(str(raw.version).split('.')[1] ?? '0', 10) < 6;
   if (!isRecord(raw.metaData) || !Array.isArray(raw.scenes)) {
-    throw new ProjectValidationError(i18n.t('errors.incompleteStructure'));
+    throw new ProjectValidationError('incompleteStructure');
   }
   if (raw.scenes.length > MAX_SCENES) {
-    throw new ProjectValidationError(i18n.t('errors.codecTooManyScenes', { max: MAX_SCENES }));
+    throw new ProjectValidationError('codecTooManyScenes', { max: MAX_SCENES });
   }
 
   const md = raw.metaData;
   const productType = PRODUCT_TYPES.includes(md.productType as MetaData['productType'])
     ? (md.productType as MetaData['productType'])
     : 'custom';
+  if (md.customMedium !== undefined && !CUSTOM_MEDIA.includes(md.customMedium as CustomMedium)) {
+    throw new ProjectValidationError('invalidCustomMedium');
+  }
+  const customMedium =
+    (md.customMedium as CustomMedium | undefined) ??
+    (productType === 'custom' && Number.parseInt(str(raw.version).split('.')[1] ?? '0', 10) < 7
+      ? 'video'
+      : undefined);
+  const complexity =
+    typeof md.complexity === 'string' && ['simple', 'standard', 'advanced'].includes(md.complexity)
+      ? (md.complexity as import('./types').Complexity)
+      : 'standard';
   const pp = isRecord(raw.prePlanning) ? raw.prePlanning : {};
   const seenIds = new Set<string>();
   const scenes: Scene[] = raw.scenes.map((scene, index) => {
     if (!isRecord(scene)) {
-      throw new ProjectValidationError(i18n.t('errors.sceneCorrupt', { n: index + 1 }));
+      throw new ProjectValidationError('sceneCorrupt', { n: index + 1 });
     }
     const customFields = isRecord(scene.customFields)
       ? (Object.fromEntries(
@@ -154,22 +195,38 @@ export function decodeProject(raw: unknown): StoryboardProject {
     const comments = validateComments(scene.comments);
     const altText = str(scene.altText);
     const imageFit = scene.imageFit === 'contain' ? 'contain' : 'cover';
+    const audio = isRecord(scene.audio) ? scene.audio : {};
+    const camera = isRecord(scene.camera) ? scene.camera : {};
+    const text = str(scene.text || scene.audioText);
+    const soundEffects = str(audio.soundEffects);
+    const shotSize = str(camera.shotSize);
+    const soundVisible = isSceneDetailFieldVisible(
+      productType,
+      complexity,
+      'soundEffects',
+      customMedium,
+    );
+    const legacyCamera = appendLegacyValue(
+      appendLegacyValue(shotSize, str(camera.angle)),
+      str(camera.movement),
+    );
+    const legacyMusic = str(audio.music);
 
     return {
       id,
       orderIndex: typeof scene.orderIndex === 'number' ? scene.orderIndex : index,
       imageFileName: imageFileName(scene.imageFileName),
-      action: str(scene.action || scene.directorNotes),
-      text: str(scene.text || scene.audioText),
+      action: appendLegacyValue(str(scene.action || scene.directorNotes), legacyCamera),
+      text: migrateLegacyFields
+        ? appendLegacyValue(
+            appendLegacyValue(text, str(audio.dialogue)),
+            soundVisible ? '' : legacyMusic,
+          )
+        : text,
       audio: {
-        dialogue: str((scene.audio as Record<string, unknown> | undefined)?.dialogue),
-        soundEffects: str((scene.audio as Record<string, unknown> | undefined)?.soundEffects),
-        music: str((scene.audio as Record<string, unknown> | undefined)?.music),
-      },
-      camera: {
-        shotSize: str((scene.camera as Record<string, unknown> | undefined)?.shotSize),
-        angle: str((scene.camera as Record<string, unknown> | undefined)?.angle),
-        movement: str((scene.camera as Record<string, unknown> | undefined)?.movement),
+        soundEffects: migrateLegacyFields
+          ? appendLegacyValue(soundEffects, soundVisible ? legacyMusic : '')
+          : soundEffects,
       },
       title: str(scene.title),
       location: str(scene.location),
@@ -181,7 +238,11 @@ export function decodeProject(raw: unknown): StoryboardProject {
     };
   });
 
-  const fieldDefinitions = validateFieldDefinitions(raw.fieldDefinitions, productType);
+  const fieldDefinitions = validateFieldDefinitions(
+    raw.fieldDefinitions,
+    productType,
+    customMedium,
+  );
   return {
     version,
     metaData: {
@@ -195,11 +256,8 @@ export function decodeProject(raw: unknown): StoryboardProject {
       topic: str(md.topic),
       subject: str(md.subject),
       productType,
-      complexity:
-        typeof md.complexity === 'string' &&
-        ['simple', 'standard', 'advanced'].includes(md.complexity)
-          ? (md.complexity as import('./types').Complexity)
-          : 'standard',
+      ...(customMedium ? { customMedium } : {}),
+      complexity,
       date: str(md.date),
     },
     prePlanning: {

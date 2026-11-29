@@ -1,8 +1,9 @@
 import { Suspense, lazy, useLayoutEffect, useRef } from 'react';
-import { useStoryboardStore } from '../../app/store/useStoryboardStore';
+import { useStoryboardStore } from '../../shared/store/useStoryboardStore';
 import LoadingStatus from '../../shared/ui/LoadingStatus';
 import StartScreen from './StartScreen';
 import SetupScreen from './SetupScreen';
+import { focusWhenReady } from './focusWhenReady';
 
 const EditorView = lazy(() => import('../editor/EditorView'));
 const ReviewScreen = lazy(() => import('./ReviewScreen'));
@@ -32,14 +33,7 @@ export default function WizardRouter() {
       return true;
     };
 
-    if (focusHeading()) return;
-
-    const observer = new MutationObserver(() => {
-      if (focusHeading()) observer.disconnect();
-    });
-    if (mainRef.current) observer.observe(mainRef.current, { childList: true, subtree: true });
-
-    return () => observer.disconnect();
+    if (mainRef.current) return focusWhenReady(mainRef.current, focusHeading);
   }, [activeStep]);
 
   return (
@@ -47,7 +41,7 @@ export default function WizardRouter() {
       ref={mainRef}
       id="main"
       tabIndex={-1}
-      className="mx-auto w-full max-w-7xl flex-1 p-4 focus:outline-none sm:p-6 lg:p-8"
+      className={`mx-auto w-full p-4 focus:outline-none sm:p-6 lg:p-8 ${activeStep === 'editor' ? 'max-w-[1800px] flex-none' : 'max-w-7xl flex-1'}`}
     >
       {activeStep === 'start' && <StartScreen />}
       {activeStep === 'setup' && <SetupScreen />}

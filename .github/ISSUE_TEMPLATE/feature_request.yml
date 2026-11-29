@@ -1,0 +1,23 @@
+name: Verbesserung vorschlagen
+description: Konkreten Bedarf im Storyboard-Ablauf beschreiben
+title: '[Verbesserung] '
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem oder Unterrichtssituation
+      description: Welche Aufgabe gelingt derzeit nicht oder nur umständlich?
+    validations:
+      required: true
+  - type: textarea
+    id: desired
+    attributes:
+      label: Gewünschtes Ergebnis
+      description: Beschreibe das Verhalten aus Sicht der Lernenden oder Lehrkräfte.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Bereits genutzter Weg
+      description: Optional; hilft beim Vergleich mit vorhandenen Funktionen.

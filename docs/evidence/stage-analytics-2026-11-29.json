@@ -1,0 +1,151 @@
+{
+  "date": "2026-11-29",
+  "stage": "https://stage-storyboardcreator.notionsworker.workers.dev/kontakt",
+  "browser": "159.0.8154.6",
+  "workflow": "Local short-film example, edit synthetic scene text, navigate to contact",
+  "scriptCount": 1,
+  "responses": [
+    {
+      "url": "https://static.cloudflareinsights.com/beacon.min.js",
+      "status": 200
+    },
+    {
+      "url": "https://cloudflareinsights.com/cdn-cgi/rum",
+      "status": 204
+    },
+    {
+      "url": "https://cloudflareinsights.com/cdn-cgi/rum",
+      "status": 204
+    },
+    {
+      "url": "https://cloudflareinsights.com/cdn-cgi/rum",
+      "status": 204
+    },
+    {
+      "url": "https://cloudflareinsights.com/cdn-cgi/rum",
+      "status": 204
+    },
+    {
+      "url": "https://cloudflareinsights.com/cdn-cgi/rum",
+      "status": 204
+    }
+  ],
+  "payloadCount": 5,
+  "payloadSummaries": [
+    {
+      "url": "https://cloudflareinsights.com/cdn-cgi/rum",
+      "eventType": 1,
+      "fields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "memory",
+        "firstPaint",
+        "firstContentfulPaint",
+        "timingsV2",
+        "siteToken",
+        "st"
+      ],
+      "webVitalFields": {}
+    },
+    {
+      "url": "https://cloudflareinsights.com/cdn-cgi/rum",
+      "eventType": 1,
+      "fields": [
+        "startTime",
+        "pageloadId",
+        "n",
+        "eventType",
+        "nt",
+        "location",
+        "referrer",
+        "versions",
+        "bi",
+        "ntapi",
+        "siteToken",
+        "st"
+      ],
+      "webVitalFields": {}
+    },
+    {
+      "url": "https://cloudflareinsights.com/cdn-cgi/rum",
+      "eventType": 3,
+      "fields": [
+        "startTime",
+        "pageloadId",
+        "eventType",
+        "nt",
+        "location",
+        "versions",
+        "bi",
+        "siteToken",
+        "lcp",
+        "cls",
+        "fcp",
+        "ttfb",
+        "st"
+      ],
+      "webVitalFields": {
+        "lcp": ["value", "path", "element", "size", "rld", "rlt", "erd", "fp"],
+        "cls": ["value", "path", "element", "currentRect", "previousRect"],
+        "fcp": ["value", "path"],
+        "ttfb": ["value", "path"]
+      }
+    },
+    {
+      "url": "https://cloudflareinsights.com/cdn-cgi/rum",
+      "eventType": 1,
+      "fields": [
+        "startTime",
+        "pageloadId",
+        "n",
+        "eventType",
+        "nt",
+        "location",
+        "referrer",
+        "versions",
+        "bi",
+        "ntapi",
+        "siteToken",
+        "st"
+      ],
+      "webVitalFields": {}
+    },
+    {
+      "url": "https://cloudflareinsights.com/cdn-cgi/rum",
+      "eventType": 3,
+      "fields": [
+        "startTime",
+        "pageloadId",
+        "n",
+        "eventType",
+        "nt",
+        "location",
+        "referrer",
+        "versions",
+        "bi",
+        "ntapi",
+        "siteToken",
+        "lcp",
+        "cls",
+        "inp",
+        "st"
+      ],
+      "webVitalFields": {
+        "lcp": ["value", "path", "size", "rld", "rlt", "erd"],
+        "cls": ["value", "path", "element", "currentRect", "previousRect"],
+        "inp": ["value", "path", "name", "idy", "pdn", "pdy"]
+      }
+    }
+  ],
+  "containsSyntheticProjectText": false,
+  "limitations": [
+    "One Chromium flow, not proof for every future script version or input",
+    "No real user content used",
+    "Operator legal approval and translation review remain pending"
+  ]
+}

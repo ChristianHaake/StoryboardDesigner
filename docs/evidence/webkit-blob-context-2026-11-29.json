@@ -1,0 +1,124 @@
+{
+  "date": "2026-11-29",
+  "deployment": "https://dd50d6a5-storyboardcreator.notionsworker.workers.dev",
+  "platform": "macOS",
+  "engine": "Playwright WebKit",
+  "playwrightVersion": "1.65.1",
+  "procedure": "Load Kurzfilm example, await 15 seconds, inspect actual IndexedDB payload; independently write text, constructed Blob, fetched PNG Blob, materialized PNG Blob and ArrayBuffer into fresh object store. Repeat using a fresh persistent browser profile.",
+  "ephemeralContext": {
+    "storedRecords": [],
+    "uiStatus": "Nicht gespeichert",
+    "consoleAutosaveFailure": "null",
+    "directWrites": [
+      {
+        "name": "text",
+        "ok": true
+      },
+      {
+        "name": "blob",
+        "ok": false,
+        "error": "UnknownError: Error preparing Blob/File data to be stored in object store",
+        "requestError": "UnknownError: Error preparing Blob/File data to be stored in object store"
+      },
+      {
+        "name": "fetched",
+        "ok": false,
+        "error": "UnknownError: Error preparing Blob/File data to be stored in object store",
+        "requestError": "UnknownError: Error preparing Blob/File data to be stored in object store"
+      },
+      {
+        "name": "materialized",
+        "ok": false,
+        "error": "UnknownError: Error preparing Blob/File data to be stored in object store",
+        "requestError": "UnknownError: Error preparing Blob/File data to be stored in object store"
+      },
+      {
+        "name": "buffer",
+        "ok": true
+      }
+    ]
+  },
+  "persistentContext": {
+    "storedRecords": [
+      {
+        "keys": [
+          "project",
+          "images"
+        ],
+        "sceneCount": 3,
+        "images": [
+          {
+            "id": "3af997a1-fd66-4497-a961-5753600b3c19",
+            "type": "object",
+            "tag": "[object Blob]",
+            "instance": true,
+            "size": 2493,
+            "mime": "image/png",
+            "ctor": "Blob"
+          },
+          {
+            "id": "dbac2824-ada3-475d-aa93-5a3349849246",
+            "type": "object",
+            "tag": "[object Blob]",
+            "instance": true,
+            "size": 2843,
+            "mime": "image/png",
+            "ctor": "Blob"
+          },
+          {
+            "id": "8126b545-5ee1-4162-ab89-a8f41db2968c",
+            "type": "object",
+            "tag": "[object Blob]",
+            "instance": true,
+            "size": 3115,
+            "mime": "image/png",
+            "ctor": "Blob"
+          }
+        ]
+      }
+    ],
+    "uiStatus": "Gespeichert",
+    "directWrites": [
+      {
+        "name": "text",
+        "ok": true
+      },
+      {
+        "name": "blob",
+        "ok": true
+      },
+      {
+        "name": "fetched",
+        "ok": true
+      },
+      {
+        "name": "materialized",
+        "ok": true
+      },
+      {
+        "name": "buffer",
+        "ok": true
+      }
+    ]
+  },
+  "conclusion": "The reproducible Blob failure is confined to this Playwright WebKit ephemeral context. An unchanged app and the same engine with a fresh persistent profile save all scene/image data. Materializing Blob bytes does not resolve the ephemeral-context limitation. No application storage-schema change is justified by this evidence.",
+  "limits": [
+    "This isolates the test-context behavior; it is not a physical Safari/iPad or private-browsing acceptance test.",
+    "The earlier null rejection is idb-keyval transaction-level output; the direct request exposes UnknownError: Error preparing Blob/File data to be stored in object store."
+  ],
+  "testFixture": {
+    "path": "tests/fixtures/persistent-webkit.ts",
+    "scope": "document_position.spec.ts only; fresh persistent WebKit profile on every OS, standard context for Chromium/Firefox",
+    "isolation": "mkdtemp per test; close and remove in finally including launch/close failures",
+    "browserResults": {
+      "deployment": "dd50d6a5",
+      "passed": 18,
+      "failed": 0,
+      "retries": 0,
+      "durationSeconds": 24.6
+    },
+    "assertions": "Every case requires three stored scenes and three non-empty Blob instances before PDF/print; focus, window/pane scroll and URL/history assertions unchanged.",
+    "failureArtifacts": "Disposable deliberate-failure test confirmed native Playwright trace.zip and explicit persistent-webkit-screenshot attachment. Probe removed after verification.",
+    "linuxCI": "Pending actual GitHub run; local result is macOS only."
+  }
+}

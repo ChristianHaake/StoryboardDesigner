@@ -1,0 +1,6 @@
+/* The native file input is visually hidden beside its label. Mirror focus on
+   the visible upload target, including programmatic focus after an error. */
+.scene-editor-media:has(input[type='file']:focus) label[for^='image-upload-'] {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}

@@ -60,6 +60,8 @@ export function recordChange(prev: ContentSnapshot, next: ContentSnapshot): void
   if (suspended) return;
   const now = Date.now();
   const sameShape =
+    prev.metaData.productType === next.metaData.productType &&
+    prev.metaData.customMedium === next.metaData.customMedium &&
     prev.scenes.length === next.scenes.length &&
     (prev.fieldDefinitions?.length ?? 0) === (next.fieldDefinitions?.length ?? 0);
   // Tippsequenz zusammenfassen: gleiche Struktur, letzter Eintrag ebenfalls

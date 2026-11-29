@@ -10,7 +10,13 @@ vi.mock('idb-keyval', () => ({
   del: delMock,
 }));
 
-import { clearAutosave, loadAutosave, scheduleAutosave } from './persistence';
+import {
+  clearAutosave,
+  loadAutosave,
+  scheduleAutosave,
+  hasPendingAutosave,
+  setAutosaveStatusListener,
+} from './persistence';
 
 function project(): StoryboardProject {
   return {
@@ -35,8 +41,7 @@ function project(): StoryboardProject {
         title: '',
         action: '',
         text: '',
-        audio: { dialogue: '', soundEffects: '', music: '' },
-        camera: { shotSize: '', angle: '', movement: '' },
+        audio: { soundEffects: '' },
         location: '',
         materials: [],
       },
@@ -59,6 +64,8 @@ beforeEach(() => {
 
 afterEach(async () => {
   await clearAutosave();
+  setAutosaveStatusListener(null);
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
@@ -67,7 +74,7 @@ describe('loadAutosave', () => {
   it('validates legacy project payloads', async () => {
     getMock.mockResolvedValue(project());
     await expect(loadAutosave()).resolves.toMatchObject({
-      project: { version: '1.5' },
+      project: { version: '1.7' },
       images: {},
     });
   });
@@ -159,5 +166,123 @@ describe('scheduleAutosave', () => {
     expect(delMock).toHaveBeenCalledWith('storyboard-creator:v1:currentProject');
     expect(delMock).toHaveBeenCalledWith('currentProject');
     expect(setMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('bounded aborted transaction retry', () => {
+  it.each([null, new DOMException('Transient transaction abort', 'AbortError')])(
+    'retries an aborted transaction once and reports saved only after success: %s',
+    async (error) => {
+      const status = vi.fn();
+      setAutosaveStatusListener(status);
+      setMock.mockRejectedValueOnce(error).mockResolvedValueOnce(undefined);
+      scheduleAutosave({ project: project(), images: {} });
+      expect(status).toHaveBeenLastCalledWith('saving');
+      expect(hasPendingAutosave()).toBe(true);
+      expect(setMock).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(setMock).toHaveBeenCalledTimes(2);
+      expect(status.mock.calls.map(([value]) => value)).toEqual(['saving', 'saved']);
+      expect(hasPendingAutosave()).toBe(false);
+    },
+  );
+
+  it('stops after a second abort and preserves the error/pending state', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const status = vi.fn();
+    setAutosaveStatusListener(status);
+    setMock.mockRejectedValue(null);
+    scheduleAutosave({ project: project(), images: {} });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(setMock).toHaveBeenCalledTimes(2);
+    expect(status).toHaveBeenLastCalledWith('error');
+    expect(hasPendingAutosave()).toBe(true);
+  });
+
+  it.each(['QuotaExceededError', 'DataCloneError', 'UnknownError'])(
+    'does not retry %s',
+    async (name) => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const status = vi.fn();
+      setAutosaveStatusListener(status);
+      setMock.mockRejectedValue(new DOMException('Storage failure', name));
+      scheduleAutosave({ project: project(), images: {} });
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(setMock).toHaveBeenCalledTimes(1);
+      expect(status).toHaveBeenLastCalledWith('error');
+      expect(hasPendingAutosave()).toBe(true);
+    },
+  );
+
+  it('does not retry an obsolete write after a newer edit', async () => {
+    let rejectFirst!: (reason: unknown) => void;
+    setMock.mockImplementationOnce(
+      () =>
+        new Promise<void>((_, reject) => {
+          rejectFirst = reject;
+        }),
+    );
+    const status = vi.fn();
+    setAutosaveStatusListener(status);
+    scheduleAutosave({ project: project(), images: {} });
+    await vi.advanceTimersByTimeAsync(1000);
+    const latest = project();
+    latest.metaData.projectName = 'Latest edit';
+    scheduleAutosave({ project: latest, images: {} });
+    rejectFirst(null);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(setMock).toHaveBeenCalledTimes(1);
+    expect(hasPendingAutosave()).toBe(true);
+    expect(status).toHaveBeenLastCalledWith('saving');
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(setMock).toHaveBeenCalledTimes(2);
+    expect(setMock.mock.calls[1]?.[1].project.metaData.projectName).toBe('Latest edit');
+    expect(hasPendingAutosave()).toBe(false);
+  });
+
+  it('keeps a newer write queued behind an in-flight retry', async () => {
+    let releaseRetry!: () => void;
+    setMock.mockRejectedValueOnce(null).mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          releaseRetry = resolve;
+        }),
+    );
+    const status = vi.fn();
+    setAutosaveStatusListener(status);
+    scheduleAutosave({ project: project(), images: {} });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(setMock).toHaveBeenCalledTimes(2);
+    const latest = project();
+    latest.metaData.projectName = 'After retry started';
+    scheduleAutosave({ project: latest, images: {} });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(setMock).toHaveBeenCalledTimes(2);
+    expect(hasPendingAutosave()).toBe(true);
+    releaseRetry();
+    await vi.runAllTimersAsync();
+    expect(setMock).toHaveBeenCalledTimes(3);
+    expect(setMock.mock.calls[2]?.[1].project.metaData.projectName).toBe('After retry started');
+    expect(status.mock.calls.filter(([value]) => value === 'saved')).toHaveLength(1);
+    expect(hasPendingAutosave()).toBe(false);
+  });
+
+  it('does not retry an aborted write after reset', async () => {
+    let rejectFirst!: (reason: unknown) => void;
+    setMock.mockImplementationOnce(
+      () =>
+        new Promise<void>((_, reject) => {
+          rejectFirst = reject;
+        }),
+    );
+    scheduleAutosave({ project: project(), images: {} });
+    await vi.advanceTimersByTimeAsync(1000);
+    const cleared = clearAutosave();
+    rejectFirst(null);
+    await cleared;
+    expect(setMock).toHaveBeenCalledTimes(1);
+    expect(delMock).toHaveBeenCalledWith('storyboard-creator:v1:currentProject');
+    expect(delMock).toHaveBeenCalledWith('currentProject');
+    expect(hasPendingAutosave()).toBe(false);
   });
 });

@@ -29,22 +29,29 @@ Lerngruppe an, ohne das Werkzeug zu wechseln.
 1. **Format wählen** und Projekt einrichten (Projektname, Thema, Fach, Gruppe).
 2. **Planung** ausfüllen: Logline, Ziel, Rollen, Ressourcen — das schärft die
    Idee vor der ersten Szene.
-3. **Szenen** anlegen und Bild, Sprechtext und Notizen beschreiben.
-4. **Prüfen** über den Review-Schritt: Die App markiert leere Szenen.
+3. **Szenen** anlegen und Bild, Handlung und Sprechtext beschreiben. Kameraangaben sind bei passenden Videoformaten auf **Profi** verfügbar.
+4. **Prüfen**: Die App nennt fehlende Bilder, Handlungen und Texte und bietet einen Filter für unvollständige Szenen. Stop-Motion-Text ist optional; Audioformate brauchen kein Bild.
 5. **Exportieren** als `.storyboard`-Datei (weiterbearbeitbar), PDF oder Ausdruck;
    **Präsentieren** für Beamer oder Bildschirm.
+
+Das Format lässt sich im Einrichten-Schritt später ändern; Szenen und Werte
+bleiben erhalten. Lokale Beispiele sind über **Beispiele** im Fußbereich
+erreichbar. Vor dem Ersetzen eines Projekts fragt die App nach. Browser-Zurück,
+direkte Schritt-URLs und Neuladen erhalten den erreichten Schritt.
 
 ## Feedback-Funktion
 
 Über den Schalter **Kommentare** in der oberen Leiste blenden Sie pro Szene ein
 Kommentarfeld ein. So geben Sie oder Mitschülerinnen und Mitschüler gezielte
 Rückmeldung direkt am Storyboard. Die Kommentare werden in der
-`.storyboard`-Datei gespeichert und können abgehakt werden.
+`.storyboard`-Datei gespeichert und können abgehakt werden. Das normale PDF
+und der normale Ausdruck enthalten keine Kommentare; **Feedback als PDF**
+und **Feedback drucken** stehen im Kommentar-Modus bereit.
 
 ## Datenschutz
 
 Die App arbeitet **vollständig im Browser**. Es gibt keine Konten, keine
-Anmeldung und keine Serverübertragung — Texte und Bilder bleiben auf dem Gerät.
+Anmeldung und keine Übertragung von Projektinhalten — Texte und Bilder bleiben auf dem Gerät.
 Dadurch ist der Einsatz datensparsam. Beachten Sie dennoch:
 
 - Die automatische Sicherung gilt nur für **ein Gerät und einen Browser**. Auf

@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import {
   DndContext,
   KeyboardSensor,
@@ -12,11 +13,12 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import A4Page from '../../app/layout/A4Page';
+import A4Page from '../../shared/ui/A4Page';
 import SceneCard from './SceneCard';
-import { useStoryboardStore } from '../../app/store/useStoryboardStore';
+import EditorWorkspace from './EditorWorkspace';
+import { useStoryboardStore } from '../../shared/store/useStoryboardStore';
 import { MAX_SCENES } from '../../domain/projectCodec';
-import FieldConfigDialog from '../../shared/ui/FieldConfigDialog';
+import FieldConfigDialog from './FieldConfigDialog';
 import SceneNavigator from './SceneNavigator';
 import WizardSteps from '../wizard/WizardSteps';
 
@@ -124,16 +126,18 @@ export default function EditorView() {
     };
   }, []);
 
+  // Recovery artifact retains the previous single-editor flow with the current codec.
+  const Workspace = import.meta.env.MODE === 'recovery' ? Fragment : EditorWorkspace;
   return (
-    <div>
-      <A4Page id="storyboard-document">
+    <Workspace>
+      <A4Page>
         <WizardSteps />
         {/* Wizard Navigation */}
-        <div className="mb-8 flex items-center justify-between print:hidden">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-2 print:hidden">
           <button
             type="button"
             onClick={() => useStoryboardStore.getState().setWizardStep('setup')}
-            className="flex min-h-11 items-center rounded-lg px-2 text-sm font-medium text-slate-500 transition-[color,background-color,transform] motion-safe:active:scale-[0.96] hover:bg-slate-100 hover:text-blue-600"
+            className="flex min-h-11 min-w-0 max-w-full items-center rounded-lg px-2 text-left text-sm font-medium text-slate-500 transition-[color,background-color,transform] motion-safe:active:scale-[0.96] hover:bg-slate-100 hover:text-blue-600"
           >
             {t('wizard.backToSetup')}
           </button>
@@ -141,7 +145,7 @@ export default function EditorView() {
           <button
             type="button"
             onClick={() => useStoryboardStore.getState().setWizardStep('review')}
-            className="min-h-11 rounded-lg bg-blue-600 px-6 text-sm font-semibold text-white shadow-sm transition-[background-color,box-shadow,transform] motion-safe:active:scale-[0.96] hover:bg-blue-500"
+            className="min-h-11 min-w-0 max-w-full rounded-lg bg-blue-600 px-6 text-sm font-semibold text-white shadow-sm transition-[background-color,box-shadow,transform] motion-safe:active:scale-[0.96] hover:bg-blue-500"
           >
             {t('wizard.review')}
           </button>
@@ -152,7 +156,7 @@ export default function EditorView() {
             <h1 className="min-w-0 text-balance text-2xl font-bold tracking-tight text-slate-900 [overflow-wrap:anywhere] print:text-xl">
               {metaData.projectName.trim() || t('editor.docUntitled')}
             </h1>
-            <span className="inline-flex items-center rounded-md bg-blue-50 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-blue-700 print:bg-transparent print:px-0 print:text-slate-600">
+            <span className="inline-flex items-center rounded-md bg-blue-50 px-2 py-0.5 text-sm font-medium text-blue-700 print:bg-transparent print:px-0 print:text-slate-600">
               {t(`format.${metaData.productType}`)}
             </span>
           </div>
@@ -188,16 +192,14 @@ export default function EditorView() {
 
         {/* Szenen */}
         <section className="mt-8">
-          <div className="flex items-center gap-3">
-            <h2 className="text-xs font-bold tracking-[0.16em] text-slate-700 uppercase">
-              {t('editor.storyboard')}
-            </h2>
-            <span className="h-px flex-1 bg-slate-200" aria-hidden="true" />
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="text-base font-semibold text-slate-700">{t('editor.storyboard')}</h2>
+            <span className="hidden h-px min-w-0 flex-1 bg-slate-200 sm:block" aria-hidden="true" />
             <button
               type="button"
               ref={fieldConfigButtonRef}
               onClick={() => setFieldDialogOpen(true)}
-              className="min-h-11 rounded-lg px-3 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-50 print:hidden"
+              className="min-h-11 min-w-0 max-w-full rounded-lg px-3 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-50 print:hidden"
             >
               {t('editor.configureFields')}
             </button>
@@ -269,6 +271,6 @@ export default function EditorView() {
         </section>
       </A4Page>
       <FieldConfigDialog open={fieldDialogOpen} onClose={closeFieldDialog} />
-    </div>
+    </Workspace>
   );
 }

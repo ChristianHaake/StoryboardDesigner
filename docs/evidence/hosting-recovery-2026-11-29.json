@@ -1,0 +1,53 @@
+{
+  "date": "2026-11-29",
+  "scope": "Isolated recovery-audit preview only; stable Stage and production unchanged",
+  "url": "https://recovery-audit-storyboardcreator.notionsworker.workers.dev",
+  "browser": "159.0.8154.6",
+  "deployments": {
+    "initial": {
+      "id": "75d16f69-7b27-4545-a43f-8313e43bb9f3",
+      "created": "2026-11-29T14:18:28.3055Z",
+      "url": "https://75d16f69-storyboardcreator.notionsworker.workers.dev"
+    },
+    "recovery": {
+      "id": "690a55ae-d574-482c-802c-1960d91727dd",
+      "created": "2026-11-29T14:18:38.139943Z",
+      "url": "https://690a55ae-storyboardcreator.notionsworker.workers.dev"
+    },
+    "restoredCandidate": {
+      "id": "083e1345-9ca3-4959-a23f-ccdc81f53a77",
+      "created": "2026-11-29T14:18:52.049046Z",
+      "url": "https://083e1345-storyboardcreator.notionsworker.workers.dev"
+    }
+  },
+  "checks": {
+    "candidateServiceWorkerControlsPage": true,
+    "candidateEditAutosaved": true,
+    "recoveryUpdatePromptUsed": true,
+    "recoverySingleView": true,
+    "recoveryFullProjectAndImageParity": true,
+    "forwardUpdatePromptUsed": true,
+    "forwardWorkspaceRestored": true,
+    "forwardFullProjectAndImageParity": true
+  },
+  "project": {
+    "version": "1.7",
+    "sceneCount": 3,
+    "imageCount": 3
+  },
+  "artifacts": {
+    "candidateSwSha256": "81022c5e2ca0d7aa46a75a16ce56db3c6e475737257c439fde0442bf31801a81",
+    "recoverySwSha256": "f2f851e567d2f47ec01022aff14df63ec348048aebb57840c2b9b348bc735e36"
+  },
+  "procedure": [
+    "Use one Chromium context and the stable recovery-audit origin throughout; wait for a controlling service worker.",
+    "Load the Kurzfilm example, edit first scene, wait for saved status, export baseline archive.",
+    "Deploy compatible recovery build; wait until remote sw.js matches the local build before registration.update; poll installed/waiting state.",
+    "Use the visible Neu laden action, verify single-view recovery and compare complete exported project JSON and every image SHA-256.",
+    "Deploy candidate again, repeat service-worker update prompt and verify workspace plus complete project/image parity."
+  ],
+  "limitations": [
+    "Initial attempts issued one update before CDN propagation and did not observe the prompt within 90 seconds; these attempts are not counted as passes. The successful run verifies propagation first and retries registration.update.",
+    "This is a real isolated hosting and service-worker transition in Chromium, not production rollout approval or native iPad/Safari evidence."
+  ]
+}

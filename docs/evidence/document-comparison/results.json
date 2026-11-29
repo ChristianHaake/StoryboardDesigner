@@ -1,0 +1,98 @@
+{
+  "date": "2026-11-29",
+  "baseline": "20df7c52-99be-4399-89bc-f577543abc92",
+  "records": [
+    {
+      "kind": "image",
+      "label": "before",
+      "url": "https://20df7c52-storyboardcreator.notionsworker.workers.dev",
+      "file": "image-before.pdf",
+      "sha256": "aeabd6803b1720e321acd02a6b7266348980d423729f9bd7f7066a3e772f68d7",
+      "pages": 2,
+      "bytes": 235244,
+      "pageImageSha256": [
+        "53947af12527f8cf7fffeeef895474c8eb5a0558595d5eac5a31c520add7fe8b",
+        "d19a06642afc66984228c3f3fbc5bb314b05e8f6c1b133bb9b42eaf9957edade"
+      ]
+    },
+    {
+      "kind": "image",
+      "label": "after",
+      "url": "http://127.0.0.1:5188",
+      "file": "image-after.pdf",
+      "sha256": "fa98d9f2b0115ea29c5704bc682c18c1508f52278e7f8743f840c3b3bf7c2eeb",
+      "pages": 2,
+      "bytes": 235244,
+      "pageImageSha256": [
+        "53947af12527f8cf7fffeeef895474c8eb5a0558595d5eac5a31c520add7fe8b",
+        "d19a06642afc66984228c3f3fbc5bb314b05e8f6c1b133bb9b42eaf9957edade"
+      ]
+    },
+    {
+      "kind": "audio",
+      "label": "before",
+      "url": "https://20df7c52-storyboardcreator.notionsworker.workers.dev",
+      "file": "audio-before.pdf",
+      "sha256": "817f360a7ec596989447b265c7a66fbcc093df334e62fe83b8bbf02137f239bf",
+      "pages": 2,
+      "bytes": 190038,
+      "pageImageSha256": [
+        "cf6d473998a0217e43dcb54bc223efaf029d4dd6bd8a14a0253549fd9f12a723",
+        "7f5758969f45fdd395138701b4f82dd5b6ab128eb9d1998d005ab146bb90489f"
+      ]
+    },
+    {
+      "kind": "audio",
+      "label": "after",
+      "url": "http://127.0.0.1:5188",
+      "file": "audio-after.pdf",
+      "sha256": "32468a6d082cd074a896a6b194b5e18ab80825a23f4868510a5b7d97e953a5af",
+      "pages": 2,
+      "bytes": 190038,
+      "pageImageSha256": [
+        "cf6d473998a0217e43dcb54bc223efaf029d4dd6bd8a14a0253549fd9f12a723",
+        "7f5758969f45fdd395138701b4f82dd5b6ab128eb9d1998d005ab146bb90489f"
+      ]
+    },
+    {
+      "kind": "long-text",
+      "label": "before",
+      "url": "https://20df7c52-storyboardcreator.notionsworker.workers.dev",
+      "file": "long-text-before.pdf",
+      "sha256": "821c859b3a28df728c6956846db41474eec35e8341935429c6ed2bd59ea4d583",
+      "pages": 10,
+      "bytes": 2786127,
+      "pageImageSha256": [
+        "77aec74b45ec2ea34ef278b115d5964ef1cdfad48ae499ebd081822b94e22944",
+        "c7795d0516f9470e90a6cd8abc4ecf0e97fb5cb8e8369eef4e529a1707db19cc",
+        "5fe9d0736b540b83084020f79bd1eae1cc9c8e18e0188370d61ff3806991d728",
+        "b0f18911c37a2934618505589dd92b05e8e964f166a35b08d0ff8290ba20d527",
+        "daddbda34718f1cf77138507226a768317e129b88f33629e1ff29b296f14f6ae",
+        "fa50e1b51a2c3bd547dd753d37d5e3765225b6eb9cb1ffa9caf342016ade8692",
+        "9c8d6415d16da6418e4eeb1c311aac3a51ae8d622b7efbe4a61365b2e7034d03",
+        "205493975f2df1d187e3c699a026585fe20f3b0b5c7bb7bf05b2f854d0af40d8",
+        "ce7de86d01867f5c341d233be4af50ce69fcf9ac74eb50b76ff372cc1d328ca2"
+      ]
+    },
+    {
+      "kind": "long-text",
+      "label": "after",
+      "url": "http://127.0.0.1:5188",
+      "file": "long-text-after.pdf",
+      "sha256": "752e0bb1593528feaec5d222b397c35ad2e539824c23a4bccd77fd7c5ecf8f1c",
+      "pages": 10,
+      "bytes": 2786127,
+      "pageImageSha256": [
+        "77aec74b45ec2ea34ef278b115d5964ef1cdfad48ae499ebd081822b94e22944",
+        "c7795d0516f9470e90a6cd8abc4ecf0e97fb5cb8e8369eef4e529a1707db19cc",
+        "5fe9d0736b540b83084020f79bd1eae1cc9c8e18e0188370d61ff3806991d728",
+        "b0f18911c37a2934618505589dd92b05e8e964f166a35b08d0ff8290ba20d527",
+        "daddbda34718f1cf77138507226a768317e129b88f33629e1ff29b296f14f6ae",
+        "fa50e1b51a2c3bd547dd753d37d5e3765225b6eb9cb1ffa9caf342016ade8692",
+        "9c8d6415d16da6418e4eeb1c311aac3a51ae8d622b7efbe4a61365b2e7034d03",
+        "205493975f2df1d187e3c699a026585fe20f3b0b5c7bb7bf05b2f854d0af40d8",
+        "ce7de86d01867f5c341d233be4af50ce69fcf9ac74eb50b76ff372cc1d328ca2"
+      ]
+    }
+  ]
+}

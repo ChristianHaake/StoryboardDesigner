@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { getSceneStatus, hasNoEmptyScenes } from './sceneStatus';
+import {
+  areAllScenesComplete,
+  getSceneMissingFields,
+  getSceneStatus,
+  hasNoEmptyScenes,
+} from './sceneStatus';
 import type { Scene } from './types';
 
 function scene(overrides: Partial<Scene> = {}): Scene {
@@ -10,8 +15,7 @@ function scene(overrides: Partial<Scene> = {}): Scene {
     title: '',
     action: '',
     text: '',
-    audio: { dialogue: '', soundEffects: '', music: '' },
-    camera: { shotSize: '', angle: '', movement: '' },
+    audio: { soundEffects: '' },
     location: '',
     materials: [],
     ...overrides,
@@ -26,14 +30,35 @@ describe('getSceneStatus', () => {
     expect(getSceneStatus(scene(), false, film)).toBe('empty');
   });
 
-  it('needs text and image for complete in image formats', () => {
+  it('needs image, action and text for complete in image formats', () => {
     expect(getSceneStatus(scene({ action: 'Auftritt' }), false, film)).toBe('partial');
     expect(getSceneStatus(scene(), true, film)).toBe('partial');
-    expect(getSceneStatus(scene({ action: 'Auftritt' }), true, film)).toBe('complete');
+    expect(getSceneStatus(scene({ action: 'Auftritt' }), true, film)).toBe('partial');
+    expect(getSceneStatus(scene({ action: 'Auftritt', text: 'Hallo' }), true, film)).toBe(
+      'complete',
+    );
   });
 
   it('does not require an image in audio formats', () => {
-    expect(getSceneStatus(scene({ text: 'Hallo' }), false, podcast)).toBe('complete');
+    expect(getSceneStatus(scene({ text: 'Hallo' }), false, podcast)).toBe('partial');
+    expect(getSceneStatus(scene({ action: 'Interview', text: 'Hallo' }), false, podcast)).toBe(
+      'complete',
+    );
+  });
+
+  it('does not require optional text in stop motion', () => {
+    expect(
+      getSceneStatus(scene({ action: 'Figur bewegt sich' }), true, {
+        ...film,
+        productType: 'stopMotion',
+      }),
+    ).toBe('complete');
+  });
+
+  it('names missing core fields without hidden details', () => {
+    expect(getSceneMissingFields(scene(), false, film)).toEqual(['image', 'action', 'text']);
+    expect(getSceneMissingFields(scene({ action: 'x' }), true, film)).toEqual(['text']);
+    expect(getSceneMissingFields(scene({ action: 'x' }), false, podcast)).toEqual(['text']);
   });
 
   it('ignores fields hidden at the current detail level', () => {
@@ -62,4 +87,39 @@ describe('hasNoEmptyScenes', () => {
     expect(hasNoEmptyScenes([filled, empty], {}, film)).toBe(false);
     expect(hasNoEmptyScenes([filled], {}, film)).toBe(true);
   });
+});
+
+describe('areAllScenesComplete', () => {
+  it('does not treat partially filled scenes as ready to export', () => {
+    expect(areAllScenesComplete([], {}, film)).toBe(false);
+    expect(areAllScenesComplete([scene({ action: 'x' })], { s1: 'blob:image' }, film)).toBe(false);
+    expect(
+      areAllScenesComplete([scene({ action: 'x', text: 'y' })], { s1: 'blob:image' }, film),
+    ).toBe(true);
+  });
+});
+
+it('accepts roleplay and custom audio/stage scenes without an image', () => {
+  const filled = scene({ action: 'Enter garden', text: 'Hello' });
+  expect(
+    getSceneMissingFields(filled, false, { productType: 'roleplay', complexity: 'advanced' }),
+  ).toEqual([]);
+  for (const customMedium of ['audio', 'stage'] as const) {
+    expect(
+      getSceneMissingFields(filled, false, {
+        productType: 'custom',
+        complexity: 'advanced',
+        customMedium,
+      }),
+    ).toEqual([]);
+  }
+  for (const customMedium of ['video', 'image'] as const) {
+    expect(
+      getSceneMissingFields(filled, false, {
+        productType: 'custom',
+        complexity: 'simple',
+        customMedium,
+      }),
+    ).toEqual(['image']);
+  }
 });
